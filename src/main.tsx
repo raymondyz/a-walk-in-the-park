@@ -95,6 +95,16 @@ camera.position.set(0, cameraHeight, 5);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.5));
 
+//detect what's in the camera's view
+const frustum = new THREE.Frustum();
+frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+
+type ObjectTag = 'tree' | 'bench' | 'duck';
+
+let sceneDict = new Map<THREE.Object3D, ObjectTag>();
+
+let objectsTakenPictureOf: ObjectTag[] = [];
+
 /* ===== Terrain ===== */
 
 function terrainHeight(x: number, z: number): number {
@@ -122,6 +132,7 @@ function createTree(x: number, z: number): void {
 		const tree = gltf.scene;
 		tree.position.set(x, terrainHeight(x,z), z);
 		scene.add(tree);
+        sceneDict.set(tree, 'tree');
 	}, undefined, (error) => {
 		console.error('Unable to load pine_tree.glb', error);
 	});
@@ -133,6 +144,7 @@ function createBench(x: number, z: number): void {
 		const bench = gltf.scene;
 		bench.position.set(x, terrainHeight(x,z)+.6, z);
         bench.rotateY(Math.PI);
+        sceneDict.set(bench, 'bench');
 		scene.add(bench);
 	}, undefined, (error) => {
 		console.error('Unable to load bench.glb', error);
@@ -146,6 +158,7 @@ function createDuck(x: number, z: number): void {
 		duck.position.set(x, terrainHeight(x,z)+.1, z);
         duck.scale.set(0.2, 0.2, 0.2);
 		scene.add(duck);
+        sceneDict.set(duck, 'duck');
 	}, undefined, (error) => {
 		console.error('Unable to load duck.glb', error);
 	});
@@ -159,7 +172,7 @@ for(let i = 0; i < 5; i++)
     }
 }
 
-createBench(10.5,12);
+createBench(10.8,12);
 createDuck(0,0);
 createDuck(3,3);
 createDuck(8,6);
@@ -199,6 +212,25 @@ function takeScreenshot() {
     // link.click();
 }
 
+function checkObjectsInView()
+{
+    frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+
+    for(const [object, tag] of sceneDict.entries()) 
+    { 
+        /*loop through, object is 3d obj, tag is string. 
+        This only contains objects that are possible to take pictures of, 
+         so we can ignore things like lights, unimportant npcs, etc*/
+        const boundingBox = new THREE.Box3().setFromObject(object);
+        const isInFrame = frustum.intersectsBox(boundingBox);
+        if(isInFrame) {
+            console.log(`You took a picture of a ${tag}!`);
+            objectsTakenPictureOf.push(tag);
+        }
+        
+    }
+}
+
 const moveSpeed = 0.03;
 
 function handleInput(event: KeyboardEvent) {
@@ -228,6 +260,7 @@ window.addEventListener('keyup', (event) => {
 function handleCameraShoot(event: MouseEvent) {
     if (event.button === 0) {
         takeScreenshot();
+        checkObjectsInView();
     }
 }
 
