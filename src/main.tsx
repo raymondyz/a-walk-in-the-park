@@ -95,6 +95,8 @@ camera.position.set(0, cameraHeight, 5);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.5));
 
+/*====== Scene Detection */
+
 //detect what's in the camera's view
 const frustum = new THREE.Frustum();
 frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -104,6 +106,85 @@ type ObjectTag = 'tree' | 'bench' | 'duck';
 let sceneDict = new Map<THREE.Object3D, ObjectTag>();
 
 let objectsTakenPictureOf: ObjectTag[] = [];
+
+//attempt one: frustum based detection. 
+
+function checkObjectsInView() 
+{ //NOTE - FRUSTUM BASED METHOD - doesn't take z value into account, so not using this method anymore
+    frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+
+    for(const [object, tag] of sceneDict.entries()) 
+    { 
+        /*loop through, object is 3d obj, tag is string. 
+        This only contains objects that are possible to take pictures of, 
+         so we can ignore things like lights, unimportant npcs, etc*/
+        const boundingBox = new THREE.Box3().setFromObject(object);
+        const isInFrame = frustum.intersectsBox(boundingBox);
+        if(isInFrame) {
+            console.log(`You took a picture of a ${tag}!`);
+            objectsTakenPictureOf.push(tag);
+        }
+        
+    }
+}
+
+
+//attempt two: color based detection. Each object will have atleast one unique color, which is the prominent element.
+// We'll do a check to see if that color is there in the camera's view - won't be perfect (ie if the object has multiple colors and the wrong one is visible).
+
+let sceneColorDict = new Map<number, ObjectTag>();
+
+function rgbMapToColor(r: number, g: number, b: number): number {
+    return (r << 16) | (g << 8) | b;
+}
+
+async function scanScreen(ImageData: ImageData)
+{
+    let pixels = ImageData.data;
+    for(let i = 0; i < pixels.length; i+=4)
+    {
+        let r = pixels[i];
+        let g = pixels[i+1];
+        let b = pixels[i+2];
+        let colorVal = rgbMapToColor(r, g, b); //there was an issue with just using THREE.color, so swapped to converting color to a number
+        if(sceneColorDict.has(colorVal))
+        {
+            objectsTakenPictureOf.push(sceneColorDict.get(colorVal)!);
+        }
+    }
+}
+
+//screenshot camera detection
+
+function takeScreenshot() : ImageData {
+    // Render the scene to make sure it's up to date
+    renderer.render(scene, camera);
+
+    const dataURL = renderer.domElement.toDataURL('image/png');
+
+    photoGallery.push(dataURL);
+
+    const context = document.createElement('canvas').getContext('2d')!;
+    context.canvas.width = renderer.domElement.width;
+    context.canvas.height = renderer.domElement.height;
+    context.drawImage(renderer.domElement, 0, 0);
+
+    const imageData = context.getImageData(0, 0, renderer.domElement.width, renderer.domElement.height);
+    return imageData;
+
+    // Create a download link
+    // const link = document.createElement('a');
+    // link.download = 'threejs-screenshot.png';
+    // link.href = dataURL;
+    // link.click();
+}
+
+function handleCameraAction()
+{
+    let img : ImageData = takeScreenshot();
+    checkObjectsInView(); //REMOVE THIS ONCE I ASSIGN COLOR DICT VALUES - THESE TWO DO THE SAME TASK TWICE
+    scanScreen(img);
+}
 
 /* ===== Terrain ===== */
 
@@ -196,41 +277,6 @@ renderer.setAnimationLoop(() => {
 });
 
 
-
-function takeScreenshot() {
-    // Render the scene to make sure it's up to date
-    renderer.render(scene, camera);
-
-    const dataURL = renderer.domElement.toDataURL('image/png');
-
-    photoGallery.push(dataURL);
-
-    // Create a download link
-    // const link = document.createElement('a');
-    // link.download = 'threejs-screenshot.png';
-    // link.href = dataURL;
-    // link.click();
-}
-
-function checkObjectsInView()
-{
-    frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-
-    for(const [object, tag] of sceneDict.entries()) 
-    { 
-        /*loop through, object is 3d obj, tag is string. 
-        This only contains objects that are possible to take pictures of, 
-         so we can ignore things like lights, unimportant npcs, etc*/
-        const boundingBox = new THREE.Box3().setFromObject(object);
-        const isInFrame = frustum.intersectsBox(boundingBox);
-        if(isInFrame) {
-            console.log(`You took a picture of a ${tag}!`);
-            objectsTakenPictureOf.push(tag);
-        }
-        
-    }
-}
-
 const moveSpeed = 0.03;
 
 function handleInput(event: KeyboardEvent) {
@@ -259,8 +305,7 @@ window.addEventListener('keyup', (event) => {
 
 function handleCameraShoot(event: MouseEvent) {
     if (event.button === 0) {
-        takeScreenshot();
-        checkObjectsInView();
+        handleCameraAction();
     }
 }
 
