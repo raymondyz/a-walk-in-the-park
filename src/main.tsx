@@ -19,6 +19,7 @@ if (!app) throw new Error('Missing app');
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
 
 const reactMount = document.getElementById('react-root');
 if (!reactMount) throw new Error('Missing #react-root');
@@ -45,7 +46,7 @@ function App() {
 		window.addEventListener('keydown', handlePanelKey);
         window.addEventListener('keydown', handleInput);
         window.addEventListener('click', (event) => {
-            if (photosShownRef.current) return;
+		    if (event.button !== 0 || photosShownRef.current) return;
             handleCameraShoot(event);
             setFlashCount((prev) => prev + 1);
         });
@@ -94,6 +95,20 @@ const camera = new THREE.PerspectiveCamera(defaultFOV, window.innerWidth / windo
 camera.position.set(0, cameraHeight, 5);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.5));
+
+const sunlight = new THREE.DirectionalLight(0xffffff, 1.5);
+sunlight.position.set(-25, 40, 20);
+sunlight.target.position.set(20, 0, 20);
+sunlight.castShadow = true;
+sunlight.shadow.mapSize.set(1024, 1024);
+sunlight.shadow.camera.left = -35;
+sunlight.shadow.camera.right = 35;
+sunlight.shadow.camera.top = 35;
+sunlight.shadow.camera.bottom = -35;
+sunlight.shadow.camera.near = 0.1;
+sunlight.shadow.camera.far = 100;
+sunlight.shadow.normalBias = 0.03;
+scene.add(sunlight, sunlight.target);
 
 /*====== Scene Detection */
 
@@ -221,6 +236,7 @@ const ground = new THREE.Mesh(
 	groundGeometry,
 	new THREE.MeshStandardMaterial({ color: 0x556b2f })
 );
+ground.receiveShadow = true;
 const groundPositions = groundGeometry.attributes.position;
 for (let i = 0; i < groundPositions.count; i++) {
     groundPositions.setY(i, terrainHeight(groundPositions.getX(i), groundPositions.getZ(i)));
@@ -230,11 +246,21 @@ scene.add(ground);
 
 //CREATE OBJECTS
 
+function enableModelShadows(object: THREE.Object3D): void {
+	object.traverse((child) => {
+		if (child instanceof THREE.Mesh) {
+			child.castShadow = true;
+			child.receiveShadow = true;
+		}
+	});
+}
+
 function createTree(x: number, z: number): void {
 
 	loader.load(treeModelUrl, (gltf) => {
 		const tree = gltf.scene;
 		tree.position.set(x, terrainHeight(x,z), z);
+		enableModelShadows(tree);
 		scene.add(tree);
         sceneDict.set(tree, 'tree');
 	}, undefined, (error) => {
@@ -248,6 +274,7 @@ function createBench(x: number, z: number): void {
 		const bench = gltf.scene;
 		bench.position.set(x, terrainHeight(x,z)+.6, z);
         bench.rotateY(Math.PI);
+		enableModelShadows(bench);
         sceneDict.set(bench, 'bench');
 		scene.add(bench);
 	}, undefined, (error) => {
@@ -261,6 +288,7 @@ function createDuck(x: number, z: number): void {
 		const duck = gltf.scene;
 		duck.position.set(x, terrainHeight(x,z)+.1, z);
         duck.scale.set(0.2, 0.2, 0.2);
+		enableModelShadows(duck);
 		scene.add(duck);
         sceneDict.set(duck, 'duck');
 	}, undefined, (error) => {
