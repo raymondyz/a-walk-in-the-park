@@ -109,10 +109,11 @@ let objectsTakenPictureOf: ObjectTag[] = [];
 
 //attempt one: frustum based detection. 
 
+const numRaycastSamples = 5; //number of rays to shoot at each object
+const randomOffsetVal : number = 0.1; //random offset for raycast samples
 function checkObjectsInView() 
 { //NOTE - FRUSTUM BASED METHOD - doesn't take z value into account, so not using this method anymore
     frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-
     for(const [object, tag] of sceneDict.entries()) 
     { 
         /*loop through, object is 3d obj, tag is string. 
@@ -120,9 +121,31 @@ function checkObjectsInView()
          so we can ignore things like lights, unimportant npcs, etc*/
         const boundingBox = new THREE.Box3().setFromObject(object);
         const isInFrame = frustum.intersectsBox(boundingBox);
-        if(isInFrame) {
-            console.log(`You took a picture of a ${tag}!`);
-            objectsTakenPictureOf.push(tag);
+        if(isInFrame) 
+        { //this just means its in the frustum - BUT something else might be in front of it
+
+            for(let i = 0; i < numRaycastSamples; i++) //slight randomness for better sampling - not just shot at center
+            { //inspired by lecture 15
+                //shoot a ray and get the first object it hits - then check if that's the actual obj
+                //determines if line of sight is unimpeded
+                const randomOffset = new THREE.Vector3((Math.random() - 0.5) * randomOffsetVal, (Math.random() - 0.5) * randomOffsetVal, (Math.random() - 0.5) * randomOffsetVal);
+                const targetPoint = new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3()).add(randomOffset);
+                let ray = new THREE.Raycaster(camera.position, targetPoint.sub(camera.position).normalize());
+                let intersects = ray.intersectObjects(scene.children, true)[0];
+
+                let hitObject: THREE.Object3D | null = intersects?.object ?? null;
+                while(hitObject && hitObject !== object) {
+                    hitObject = hitObject.parent;
+                }
+
+                if(hitObject === object) 
+                {
+                    objectsTakenPictureOf.push(tag);
+                    console.log(`You took a picture of a ${tag}!`);
+                    break;
+                }
+            }
+
         }
         
     }
@@ -132,27 +155,27 @@ function checkObjectsInView()
 //attempt two: color based detection. Each object will have atleast one unique color, which is the prominent element.
 // We'll do a check to see if that color is there in the camera's view - won't be perfect (ie if the object has multiple colors and the wrong one is visible).
 
-let sceneColorDict = new Map<number, ObjectTag>();
+// let sceneColorDict = new Map<number, ObjectTag>();
 
-function rgbMapToColor(r: number, g: number, b: number): number {
-    return (r << 16) | (g << 8) | b;
-}
+// function rgbMapToColor(r: number, g: number, b: number): number {
+//     return (r << 16) | (g << 8) | b;
+// }
 
-async function scanScreen(ImageData: ImageData)
-{
-    let pixels = ImageData.data;
-    for(let i = 0; i < pixels.length; i+=4)
-    {
-        let r = pixels[i];
-        let g = pixels[i+1];
-        let b = pixels[i+2];
-        let colorVal = rgbMapToColor(r, g, b); //there was an issue with just using THREE.color, so swapped to converting color to a number
-        if(sceneColorDict.has(colorVal))
-        {
-            objectsTakenPictureOf.push(sceneColorDict.get(colorVal)!);
-        }
-    }
-}
+// async function scanScreen(ImageData: ImageData)
+// { //scan by color
+//     let pixels = ImageData.data;
+//     for(let i = 0; i < pixels.length; i+=4)
+//     {
+//         let r = pixels[i];
+//         let g = pixels[i+1];
+//         let b = pixels[i+2];
+//         let colorVal = rgbMapToColor(r, g, b); //there was an issue with just using THREE.color, so swapped to converting color to a number
+//         if(sceneColorDict.has(colorVal))
+//         {
+//             objectsTakenPictureOf.push(sceneColorDict.get(colorVal)!);
+//         }
+//     }
+// }
 
 //screenshot camera detection
 
@@ -183,7 +206,7 @@ function handleCameraAction()
 {
     let img : ImageData = takeScreenshot();
     checkObjectsInView(); //REMOVE THIS ONCE I ASSIGN COLOR DICT VALUES - THESE TWO DO THE SAME TASK TWICE
-    scanScreen(img);
+    // scanScreen(img);
 }
 
 /* ===== Terrain ===== */
