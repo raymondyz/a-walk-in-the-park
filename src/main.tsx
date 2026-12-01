@@ -15,6 +15,9 @@ import duckModelUrl from '../3d_models_glb_files/duck.glb?url';
 import pondModelUrl from '../3d_models_glb_files/sub_plane.glb?url';
 import waterVertexShader from './water_shader_vertex.glsl?raw';
 import waterFragmentShader from './water_shader_fragment.glsl?raw';
+import { vec3 } from 'three/tsl';
+
+const startTime = new Date().getTime();
 
 const app = document.getElementById('react-root');
 if (!app) throw new Error('Missing app');
@@ -225,8 +228,10 @@ function takeScreenshot() : ImageData {
     renderer.render(scene, camera);
 
     const dataURL = renderer.domElement.toDataURL('image/png');
+    const photoTime = new Date().getTime();
+    const elapsedTime = photoTime - startTime;
 
-    photoGallery.push(dataURL);
+    photoGallery.push([dataURL, elapsedTime, [camera.position.x, camera.position.y, camera.position.z]]);
 
     const context = document.createElement('canvas').getContext('2d')!;
     context.canvas.width = renderer.domElement.width;
