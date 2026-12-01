@@ -11,7 +11,7 @@ function takeScreenshot() : void {
 
   const dataURL = renderer.domElement.toDataURL('image/png');
   const photoTime = new Date().getTime();
-  const elapsedTime = photoTime - startTime;
+  const elapsedTime = (photoTime - startTime) / 1000;
 
   photoGallery.push([dataURL, elapsedTime, [camera.position.x, camera.position.y, camera.position.z]]);
 

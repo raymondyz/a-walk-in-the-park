@@ -13,7 +13,7 @@ export default function PhotosPanel({ isOpen, photosList }: PhotosPanelProps) {
                     {photosList.map((photo, index) => (
                         <div className="bg-blue-400 h-[32vh] overflow-hidden relative rounded-md" key={index}>
                             <img className="block h-full w-full object-cover" src={photo[0]}></img>
-                            <p className="absolute bottom-2 left-2 text-white z-20">{photo[1]}</p>
+                            <p className="absolute bottom-2 left-2 text-white z-20">{String(Math.floor(photo[1] / 60)).padStart(2, "0")}:{String(Math.floor(photo[1] % 60)).padStart(2, "0")}</p>
                             <p className="absolute bottom-2 right-2 text-white z-20">Pos: ({photo[2][0].toFixed(2)}, {photo[2][1].toFixed(2)}, {photo[2][2].toFixed(2)})</p>
                         </div>
                     ))}
