@@ -1,0 +1,83 @@
+import * as THREE from 'three';
+import { loader, scene } from './core';
+import { terrainHeight } from './terrain';
+import { waterMaterial } from './water';
+import { colliders, circleCollider, boxCollider } from './collision';
+import { sceneDict } from './detection';
+
+// model imports
+import treeModelUrl from '../3d_models_glb_files/pine_tree.glb?url';
+import benchModelUrl from '../3d_models_glb_files/bench.glb?url';
+import duckModelUrl from '../3d_models_glb_files/duck.glb?url';
+import pondModelUrl from '../3d_models_glb_files/sub_plane.glb?url';
+
+function enableModelShadows(object: THREE.Object3D): void {
+  object.traverse((child) => {
+    if (child instanceof THREE.Mesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+    }
+  });
+}
+
+export function createTree(x: number, z: number): void {
+
+  loader.load(treeModelUrl, (gltf) => {
+    const tree = gltf.scene;
+    tree.position.set(x, terrainHeight(x,z), z);
+    enableModelShadows(tree);
+    scene.add(tree);
+    sceneDict.set(tree, 'tree');
+    colliders.push(circleCollider(x, z, 1.0));
+  }, undefined, (error) => {
+    console.error('Unable to load pine_tree.glb', error);
+  });
+}
+
+export function createBench(x: number, z: number): void {
+
+  loader.load(benchModelUrl, (gltf) => {
+    const bench = gltf.scene;
+    bench.position.set(x, terrainHeight(x,z)+.6, z);
+    bench.rotateY(Math.PI);
+    enableModelShadows(bench);
+    sceneDict.set(bench, 'bench');
+    colliders.push(boxCollider(x, z, 2.86, 1.0, Math.PI));
+    scene.add(bench);
+  }, undefined, (error) => {
+    console.error('Unable to load bench.glb', error);
+  });
+}
+
+export function createDuck(x: number, z: number): void {
+
+  loader.load(duckModelUrl, (gltf) => {
+    const duck = gltf.scene;
+    duck.position.set(x, terrainHeight(x,z)+.1, z);
+    duck.scale.set(0.2, 0.2, 0.2);
+    enableModelShadows(duck);
+    scene.add(duck);
+    sceneDict.set(duck, 'duck');
+  }, undefined, (error) => {
+    console.error('Unable to load duck.glb', error);
+  });
+}
+
+export function createPond(x: number, z: number): void
+{
+  loader.load(pondModelUrl, (gltf) => {
+    const pond = gltf.scene;
+    pond.position.set(x, terrainHeight(x,z), z);
+    pond.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        child.material = waterMaterial;
+        child.castShadow = false;
+        child.receiveShadow = false;
+      }
+    });
+    sceneDict.set(pond, 'pond');
+    scene.add(pond);
+  }, undefined, (error) => {
+    console.error('Unable to load sub_plane.glb', error);
+  });
+}
