@@ -15,10 +15,10 @@ function takeScreenshot() : void {
 
   photoGallery.push([dataURL, elapsedTime, [camera.position.x, camera.position.y, camera.position.z]]);
 
-  const context = document.createElement('canvas').getContext('2d')!;
-  context.canvas.width = renderer.domElement.width;
-  context.canvas.height = renderer.domElement.height;
-  context.drawImage(renderer.domElement, 0, 0);
+  // const context = document.createElement('canvas').getContext('2d')!;
+  // context.canvas.width = renderer.domElement.width;
+  // context.canvas.height = renderer.domElement.height;
+  // context.drawImage(renderer.domElement, 0, 0);
 
   // const imageData = context.getImageData(0, 0, renderer.domElement.width, renderer.domElement.height);
   // return imageData;

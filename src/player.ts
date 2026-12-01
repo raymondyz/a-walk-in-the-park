@@ -9,14 +9,26 @@ const movementVelocity = new THREE.Vector3();
 const moveSpeed = 0.03;
 
 export function updatePlayer(): void {
-  controls.moveRight(movementVelocity.x);
-  controls.moveForward(movementVelocity.z);
+  if (controls.isLocked) {
+    controls.moveRight(movementVelocity.x);
+    controls.moveForward(movementVelocity.z);
+  }
   resolveCollisions(camera.position);
   camera.position.y = terrainHeight(camera.position.x, camera.position.z) + cameraHeight;
 }
 
 const controls = new PointerLockControls(camera, renderer.domElement);
-renderer.domElement.addEventListener('click', () => controls.lock());
+renderer.domElement.addEventListener('click', () => {
+  if (!controls.isLocked) controls.lock();
+});
+
+export function lockControls(): void {
+  controls.lock();
+}
+
+export function unlockControls(): void {
+  controls.unlock();
+}
 
 function handleInput(event: KeyboardEvent) {
   if (event.key === 'w') {
@@ -44,11 +56,12 @@ window.addEventListener('keyup', (event) => {
   }
 });
 
-export function handleCameraShoot(event: MouseEvent) {
-  if (event.button === 0) {
-    handleCameraAction();
-  }
+export function handleCameraShoot(): boolean {
+  if (!controls.isLocked) return false;
+  handleCameraAction();
+  return true;
 }
+
 
 function handleCameraZoom(event: MouseEvent) {
   if (event.button === 2) {

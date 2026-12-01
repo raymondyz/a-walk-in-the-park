@@ -23,5 +23,4 @@ export const waterMaterial = new THREE.ShaderMaterial({
 
 export function updateWater(): void {
   waterMaterial.uniforms.uTime.value = clock.getElapsedTime();
-  waterMaterial.uniforms.uCameraPos.value.copy(camera.position);
 }

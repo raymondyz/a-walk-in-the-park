@@ -16,7 +16,7 @@ const objectsTakenPictureOf: ObjectTag[] = [];
 const numRaycastSamples = 5; //number of rays to shoot at each object
 const randomOffsetVal : number = 0.1; //random offset for raycast samples
 export function checkObjectsInView()
-{ //NOTE - FRUSTUM BASED METHOD - doesn't take z value into account, so not using this method anymore
+{ //NOTE - FRUSTUM BASED METHOD - doesn't take z value into account
   frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   for(const [object, tag] of sceneDict.entries())
   {

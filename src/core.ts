@@ -30,7 +30,7 @@ export const sunlight = new THREE.DirectionalLight(0xffffff, 1.5);
 sunlight.position.set(-25, 40, 20);
 sunlight.target.position.set(20, 0, 20);
 sunlight.castShadow = true;
-sunlight.shadow.normalBias = 0.05;
+sunlight.shadow.normalBias = 0.03;
 sunlight.shadow.bias = -0.001;
 sunlight.shadow.mapSize.set(4096, 4096);
 sunlight.shadow.camera.left = -35;
@@ -39,7 +39,6 @@ sunlight.shadow.camera.top = 35;
 sunlight.shadow.camera.bottom = -35;
 sunlight.shadow.camera.near = 0.1;
 sunlight.shadow.camera.far = 100;
-sunlight.shadow.normalBias = 0.03;
 scene.add(sunlight, sunlight.target);
 
 export const clock = new THREE.Clock();

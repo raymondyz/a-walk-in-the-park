@@ -1,9 +1,9 @@
 import { useEffect, useState, useRef } from 'react';
-import PhotosPanel from '../components/PhotosPanel';
-import CameraFlash from '../components/CameraFlash';
-import CameraOverlay from '../components/CameraOverlay';
+import PhotosPanel from './components/PhotosPanel';
+import CameraFlash from './components/CameraFlash';
+import CameraOverlay from './components/CameraOverlay';
 import { photoGallery } from './photos';
-import { handleCameraShoot } from './player';
+import { handleCameraShoot, unlockControls, lockControls } from './player';
 
 export default function App() {
   const [photosShown, setPhotosShown] = useState(false);
@@ -17,18 +17,25 @@ export default function App() {
 
   useEffect(() => {
     function handlePanelKey(event: KeyboardEvent) {
-      if (event.key.toLowerCase() === 'p') {
-        setPhotosShown((shown) => !shown);
-      }
+      if (event.key.toLowerCase() !== 'p') return;
+      const opening = !photosShownRef.current;
+      setPhotosShown(opening);
+      if (opening) unlockControls();
+      else lockControls();
+    }
+
+
+    function handleShootClick() {
+      if (photosShownRef.current) return;
+      if (handleCameraShoot()) setFlashCount((prev) => prev + 1);
     }
 
     window.addEventListener('keydown', handlePanelKey);
-    window.addEventListener('click', (event) => {
-      if (event.button !== 0 || photosShownRef.current) return;
-      handleCameraShoot(event);
-      setFlashCount((prev) => prev + 1);
-    });
-    return () => window.removeEventListener('keydown', handlePanelKey);
+    window.addEventListener('click', handleShootClick);
+    return () => {
+      window.removeEventListener('keydown', handlePanelKey);
+      window.removeEventListener('click', handleShootClick);
+    };
   }, []);
 
   return (
