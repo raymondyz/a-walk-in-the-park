@@ -12,6 +12,9 @@ import CameraOverlay from '../components/CameraOverlay';
 import treeModelUrl from '../3d_models_glb_files/pine_tree.glb?url';
 import benchModelUrl from '../3d_models_glb_files/bench.glb?url';
 import duckModelUrl from '../3d_models_glb_files/duck.glb?url';
+import pondModelUrl from '../3d_models_glb_files/sub_plane.glb?url';
+import waterVertexShader from './water_shader_vertex.glsl?raw';
+import waterFragmentShader from './water_shader_fragment.glsl?raw';
 
 const app = document.getElementById('react-root');
 if (!app) throw new Error('Missing app');
@@ -20,6 +23,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffe
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const reactMount = document.getElementById('react-root');
 if (!reactMount) throw new Error('Missing #react-root');
@@ -100,7 +104,9 @@ const sunlight = new THREE.DirectionalLight(0xffffff, 1.5);
 sunlight.position.set(-25, 40, 20);
 sunlight.target.position.set(20, 0, 20);
 sunlight.castShadow = true;
-sunlight.shadow.mapSize.set(1024, 1024);
+sunlight.shadow.normalBias = 0.05;
+sunlight.shadow.bias = -0.001;
+sunlight.shadow.mapSize.set(4096, 4096);
 sunlight.shadow.camera.left = -35;
 sunlight.shadow.camera.right = 35;
 sunlight.shadow.camera.top = 35;
@@ -110,13 +116,33 @@ sunlight.shadow.camera.far = 100;
 sunlight.shadow.normalBias = 0.03;
 scene.add(sunlight, sunlight.target);
 
+const clock = new THREE.Clock();
+
+const waterMaterial = new THREE.ShaderMaterial({
+    vertexShader: waterVertexShader,
+    fragmentShader: waterFragmentShader,
+    uniforms: {
+        uTime: { value: 0 },
+        uCameraPos: { value: camera.position },
+        uLightDir: {
+            value: new THREE.Vector3().subVectors(sunlight.target.position, sunlight.position).normalize()
+        },
+        uShallowColor: { value: new THREE.Color(0x85b6ce) },
+        uDeepColor: { value: new THREE.Color(0xcde5f9) },
+        uAlpha: { value: 0.95 }
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide
+});
+
 /*====== Scene Detection */
 
 //detect what's in the camera's view
 const frustum = new THREE.Frustum();
 frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
 
-type ObjectTag = 'tree' | 'bench' | 'duck';
+type ObjectTag = 'tree' | 'bench' | 'duck' | 'pond';
 
 let sceneDict = new Map<THREE.Object3D, ObjectTag>();
 
@@ -296,6 +322,25 @@ function createDuck(x: number, z: number): void {
 	});
 }
 
+function createPond(x: number, z: number): void 
+{
+    loader.load(pondModelUrl, (gltf) => {
+        const pond = gltf.scene;
+        pond.position.set(x, terrainHeight(x,z), z);
+        pond.traverse((child) => {
+            if (child instanceof THREE.Mesh) {
+                child.material = waterMaterial;
+                child.castShadow = false;
+                child.receiveShadow = false;
+            }
+        });
+        sceneDict.set(pond, 'pond');
+        scene.add(pond);
+    }, undefined, (error) => {
+        console.error('Unable to load sub_plane.glb', error);
+    });
+}
+
 for(let i = 0; i < 5; i++)
 {
     for(let j = 0; j < 5; j++)
@@ -308,6 +353,7 @@ createBench(10.8,12);
 createDuck(0,0);
 createDuck(3,3);
 createDuck(8,6);
+createPond(30, 30);
 
 const controls = new PointerLockControls(camera, renderer.domElement);
 renderer.domElement.addEventListener('click', () => controls.lock());
@@ -324,6 +370,8 @@ renderer.setAnimationLoop(() => {
 	controls.moveRight(movementVelocity.x);
 	controls.moveForward(movementVelocity.z);
     camera.position.y = terrainHeight(camera.position.x, camera.position.z) + cameraHeight
+    waterMaterial.uniforms.uTime.value = clock.getElapsedTime();
+    waterMaterial.uniforms.uCameraPos.value.copy(camera.position);
 	renderer.render(scene, camera);
 });
 
