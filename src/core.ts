@@ -41,7 +41,8 @@ sunlight.shadow.camera.near = 0.1;
 sunlight.shadow.camera.far = 100;
 scene.add(sunlight, sunlight.target);
 
-export const clock = new THREE.Clock();
+export const timer = new THREE.Timer();
+timer.connect(document); // avoids large delta when switching back to tab
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;

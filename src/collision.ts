@@ -87,13 +87,13 @@ export function boxCollider(cx: number, cz: number, halfX: number, halfZ: number
   return polygonCollider(corners.map(([lx, lz]): Point => [cx + cos * lx + sin * lz, cz - sin * lx + cos * lz]));
 }
 
-export function resolveCollisions(position: THREE.Vector3): void {
+export function resolveCollisions(position: THREE.Vector3, radius = playerRadius): void {
   // A few passes, in case pushing out of one collider pushes you into another
   for (let pass = 0; pass < 3; pass++) {
     for (const collider of colliders) {
       const hit = collider.query(position.x, position.z);
-      if (hit.dist >= playerRadius) continue;
-      const push = playerRadius - hit.dist;
+      if (hit.dist >= radius) continue;
+      const push = radius - hit.dist;
       position.x += hit.nx * push;
       position.z += hit.nz * push;
     }

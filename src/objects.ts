@@ -4,21 +4,13 @@ import { terrainHeight } from './terrain';
 import { waterMaterial } from './water';
 import { colliders, circleCollider, boxCollider } from './collision';
 import { sceneDict } from './detection';
+import { enableModelShadows } from './models';
 
 // model imports
 import treeModelUrl from '../3d_models_glb_files/pine_tree.glb?url';
 import benchModelUrl from '../3d_models_glb_files/bench.glb?url';
 import duckModelUrl from '../3d_models_glb_files/duck.glb?url';
 import pondModelUrl from '../3d_models_glb_files/sub_plane.glb?url';
-
-function enableModelShadows(object: THREE.Object3D): void {
-  object.traverse((child) => {
-    if (child instanceof THREE.Mesh) {
-      child.castShadow = true;
-      child.receiveShadow = true;
-    }
-  });
-}
 
 export function createTree(x: number, z: number): void {
 

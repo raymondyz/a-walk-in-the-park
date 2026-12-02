@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { camera, clock, sunlight } from './core';
+import { camera, sunlight } from './core';
 import waterVertexShader from './shaders/water_shader_vertex.glsl?raw';
 import waterFragmentShader from './shaders/water_shader_fragment.glsl?raw';
 
@@ -21,6 +21,6 @@ export const waterMaterial = new THREE.ShaderMaterial({
   side: THREE.DoubleSide
 });
 
-export function updateWater(): void {
-  waterMaterial.uniforms.uTime.value = clock.getElapsedTime();
+export function updateWater(time: number): void {
+  waterMaterial.uniforms.uTime.value = time;
 }
