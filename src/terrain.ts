@@ -1,8 +1,12 @@
 import * as THREE from 'three';
+import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
 import { scene } from './core';
 
+const noise = new ImprovedNoise();
+const frequency = 0.03, amplitude = 5.0;
+
 export function terrainHeight(x: number, z: number): number {
-  return Math.sin(0.2*x) + Math.cos(0.5*z);
+  return noise.noise(x * frequency, 0, z * frequency) * amplitude;
 }
 
 const groundSize = 100;
