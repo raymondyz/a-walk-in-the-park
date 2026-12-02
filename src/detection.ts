@@ -5,7 +5,7 @@ import { camera, scene } from './core';
 const frustum = new THREE.Frustum();
 frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
 
-export type ObjectTag = 'tree' | 'bench' | 'duck' | 'pond' | 'bird';
+export type ObjectTag = 'tree' | 'bench' | 'duck' | 'rabbit' | 'pond' | 'bird';
 
 export const sceneDict = new Map<THREE.Object3D, ObjectTag>();
 

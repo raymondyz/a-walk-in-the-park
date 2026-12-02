@@ -10,6 +10,7 @@ import { enableModelShadows } from './models';
 import treeModelUrl from '../3d_models_glb_files/pine_tree.glb?url';
 import benchModelUrl from '../3d_models_glb_files/bench.glb?url';
 import duckModelUrl from '../3d_models_glb_files/duck.glb?url';
+import rabbitModelUrl from '../3d_models_glb_files/rabbit.glb?url';
 import pondModelUrl from '../3d_models_glb_files/sub_plane.glb?url';
 
 export function createTree(x: number, z: number): void {
@@ -53,6 +54,19 @@ export function createDuck(x: number, z: number): void {
     sceneDict.set(duck, 'duck');
   }, undefined, (error) => {
     console.error('Unable to load duck.glb', error);
+  });
+}
+
+export function createRabbit(x: number, z: number): void {
+  loader.load(rabbitModelUrl, (gltf) => {
+    const rabbit = gltf.scene;
+    rabbit.position.set(x, terrainHeight(x,z)+.1, z);
+    rabbit.scale.set(0.2, 0.2, 0.2);
+    enableModelShadows(rabbit);
+    scene.add(rabbit);
+    sceneDict.set(rabbit, 'rabbit');
+  }, undefined, (error) => {
+    console.error('Unable to load rabbit.glb', error);
   });
 }
 
