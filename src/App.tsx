@@ -1,32 +1,33 @@
 import { useEffect, useState, useRef } from 'react';
-import PhotosPanel from './components/PhotosPanel';
+import UIPanel from './components/UIPanel';
 import CameraFlash from './components/CameraFlash';
 import CameraOverlay from './components/CameraOverlay';
 import { photoGallery } from './photos';
+import { populateTasks, tasksList } from './tasks';
 import { handleCameraShoot, unlockControls, lockControls } from './player';
 
 export default function App() {
-  const [photosShown, setPhotosShown] = useState(false);
-  const photosShownRef = useRef(photosShown);
+  const [UIShown, setUIShown] = useState(false);
+  const UIShownRef = useRef(UIShown);
   const [flashCount, setFlashCount] = useState(0);
 
-  // Keep photosShownRef in sync with photosShown
+  // Keep UIShownRef in sync with UIShown
   useEffect(() => {
-    photosShownRef.current = photosShown;
-  }, [photosShown])
+    UIShownRef.current = UIShown;
+  }, [UIShown])
 
   useEffect(() => {
     function handlePanelKey(event: KeyboardEvent) {
       if (event.key.toLowerCase() !== 'p') return;
-      const opening = !photosShownRef.current;
-      setPhotosShown(opening);
+      const opening = !UIShownRef.current;
+      setUIShown(opening);
       if (opening) unlockControls();
       else lockControls();
     }
 
 
     function handleShootClick() {
-      if (photosShownRef.current) return;
+      if (UIShownRef.current) return;
       if (handleCameraShoot()) setFlashCount((prev) => prev + 1);
     }
 
@@ -38,11 +39,15 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    populateTasks();
+  }, []);
+
   return (
     <>
       <CameraOverlay />
       <CameraFlash trigger={flashCount} />
-      <PhotosPanel isOpen={photosShown} photosList={photoGallery}/>
+      <UIPanel isOpen={UIShown} photosList={photoGallery} tasksList={tasksList} />
     </>
   )
 }

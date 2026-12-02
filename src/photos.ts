@@ -1,5 +1,6 @@
 import { renderer, scene, camera } from './core';
-import { checkObjectsInView } from './detection';
+import { checkObjectsInView, objectsTakenPictureOf } from './detection';
+import { completeTask, tasksList } from './tasks';
 
 const startTime = new Date().getTime();
 
@@ -28,6 +29,23 @@ export function handleCameraAction()
 {
   // let img : ImageData = takeScreenshot();
   takeScreenshot();
+  objectsTakenPictureOf.length = 0;
   checkObjectsInView(); //REMOVE THIS ONCE I ASSIGN COLOR DICT VALUES - THESE TWO DO THE SAME TASK TWICE
+  console.log("Detected this shot:", [...new Set(objectsTakenPictureOf)]);
   // scanScreen(img);
+
+  // Handle task completion
+  for (let i = 0; i < objectsTakenPictureOf.length; ++i) {
+    const satisfiedTasks = tasksList.filter((task) =>
+      objectsTakenPictureOf.includes(task.objectNeeded)
+    );
+
+    // Find first task not completed
+    for (let j = 0; j < satisfiedTasks.length; ++j) {
+      if (!satisfiedTasks[j].completed) {
+        completeTask(satisfiedTasks[j]);
+        return;
+      }
+    }
+  }
 }

@@ -9,7 +9,7 @@ export type ObjectTag = 'tree' | 'bench' | 'duck' | 'pond';
 
 export const sceneDict = new Map<THREE.Object3D, ObjectTag>();
 
-const objectsTakenPictureOf: ObjectTag[] = [];
+export const objectsTakenPictureOf: ObjectTag[] = [];
 
 // attempt one: frustum based detection.
 
