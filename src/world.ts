@@ -1,4 +1,6 @@
-import { createTree, createBench, createDuck, createPond } from './objects';
+import { createTree, createBench, createPond } from './objects';
+import { spawnDucks } from './animals/duck';
+
 
 /* ===== Scene Creation Code ===== */
 
@@ -12,8 +14,6 @@ export function buildWorld(): void {
   }
 
   createBench(10.8,12);
-  createDuck(0,0);
-  createDuck(3,3);
-  createDuck(8,6);
   createPond(30, 30);
+  spawnDucks(6).catch((error) => console.error('Unable to load duck.glb', error));
 }

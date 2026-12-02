@@ -34,7 +34,7 @@ export abstract class Animal {
   protected abstract think(dt: number, time: number): void;
 
   // snap position after moving (snap to ground, collisions)
-  protected constrain(_dt: number): void {}
+  protected constrain(_dt: number, _time: number): void {}
 
   // procedural animation
   protected animate(_dt: number, _time: number): void {}
@@ -47,7 +47,7 @@ export abstract class Animal {
     this.velocity.addScaledVector(this.acceleration, dt).clampLength(0, this.maxSpeed);
     this.position.addScaledVector(this.velocity, dt);
 
-    this.constrain(dt);
+    this.constrain(dt, time);
     this.faceVelocity(dt);
     this.animate(dt, time);
   }

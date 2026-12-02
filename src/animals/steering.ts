@@ -7,10 +7,12 @@ export const parkBounds = { minX: -5, maxX: 45, minZ: -5, maxZ: 45 };
 const desired = new THREE.Vector3();
 const point = new THREE.Vector3();
 
+const probeTurns = [0, 0.8, -0.8, 1.6, -1.6, Math.PI];
+
 // move straight towards a pos at full speed
 export function seek(animal: Animal, target: THREE.Vector3, out: THREE.Vector3): THREE.Vector3 {
   desired.subVectors(target, animal.position).setLength(animal.maxSpeed);
-  
+
   return out.subVectors(desired, animal.velocity);
 }
 
@@ -39,6 +41,24 @@ export function stayInBounds(animal: Animal, out: THREE.Vector3, margin = 5): TH
   point.set((minX + maxX) / 2, y, (minZ + maxZ) / 2);
   return seek(animal, point, out);
 }
+
+// Stay within region
+export function stayWhere(animal: Animal, allowed: (x: number, z: number) => boolean, out: THREE.Vector3, lookAhead = 1): THREE.Vector3 {
+  for (const turn of probeTurns) {
+    const angle = animal.heading + turn;
+    const x = animal.position.x + Math.sin(angle) * lookAhead;
+    const z = animal.position.z + Math.cos(angle) * lookAhead;
+
+    if (!allowed(x, z)) continue;
+    if (turn === 0) return out.set(0, 0, 0);
+
+    desired.set(Math.sin(angle), 0, Math.cos(angle)).multiplyScalar(animal.maxSpeed);
+    
+    return out.subVectors(desired, animal.velocity).setY(0);
+  }
+  return out.set(0, 0, 0); // no solution
+}
+
 
 // avoid trees, benches, etc by checking a point ahead of the animal
 export function avoidColliders(animal: Animal, out: THREE.Vector3, lookAhead = 1.5, buffer = 0.5): THREE.Vector3 {

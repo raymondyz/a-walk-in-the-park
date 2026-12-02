@@ -5,7 +5,6 @@ import { buildWorld } from './world';
 import { updatePlayer } from './player';
 import { updateWater } from './water';
 import { updateAnimals } from './animals/animal';
-import { spawnTestAnimals } from './animals/testAnimal';
 import App from './App';
 
 const app = document.getElementById('react-root');
@@ -19,7 +18,6 @@ const root = createRoot(reactMount);
 root.render(<App />);
 
 buildWorld();
-spawnTestAnimals(10);
 
 /* ===== Animation Loop ===== */
 

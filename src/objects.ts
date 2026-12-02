@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { loader, scene } from './core';
 import { terrainHeight } from './terrain';
-import { waterMaterial } from './water';
+import { waterMaterial, ponds } from './water';
 import { colliders, circleCollider, boxCollider } from './collision';
 import { sceneDict } from './detection';
 import { enableModelShadows } from './models';
@@ -69,6 +69,14 @@ export function createPond(x: number, z: number): void
     });
     sceneDict.set(pond, 'pond');
     scene.add(pond);
+    const bounds = new THREE.Box3().setFromObject(pond);
+    ponds.push({
+      minX: bounds.min.x,
+      maxX: bounds.max.x,
+      minZ: bounds.min.z,
+      maxZ: bounds.max.z,
+      level: pond.position.y
+    });
   }, undefined, (error) => {
     console.error('Unable to load sub_plane.glb', error);
   });
