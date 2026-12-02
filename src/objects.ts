@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { loader, scene } from './core';
-import { terrainHeight } from './terrain';
+import { terrainHeight, terrainNormal } from './terrain';
 import { waterMaterial, ponds } from './water';
 import { colliders, circleCollider, boxCollider } from './collision';
 import { sceneDict } from './detection';
@@ -31,6 +31,7 @@ export function createBench(x: number, z: number): void {
   loader.load(benchModelUrl, (gltf) => {
     const bench = gltf.scene;
     bench.position.set(x, terrainHeight(x,z)+.6, z);
+    bench.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), terrainNormal(x, z));
     bench.rotateY(Math.PI);
     enableModelShadows(bench);
     sceneDict.set(bench, 'bench');

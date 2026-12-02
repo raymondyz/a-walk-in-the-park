@@ -9,6 +9,15 @@ export function terrainHeight(x: number, z: number): number {
   return noise.noise(x * frequency, 0, z * frequency) * amplitude;
 }
 
+export function terrainNormal(x: number, z: number): THREE.Vector3 {
+  const sampleSize = 0.25;
+
+  const slopeX = (terrainHeight(x + sampleSize, z) - terrainHeight(x - sampleSize, z)) / (2 * sampleSize);
+  const slopeZ = (terrainHeight(x, z + sampleSize) - terrainHeight(x, z - sampleSize)) / (2 * sampleSize);
+
+  return new THREE.Vector3(-slopeX, 1, -slopeZ).normalize();
+}
+
 const groundSize = 100;
 
 const groundGeometry = new THREE.PlaneGeometry(groundSize, groundSize, 256, 256)
