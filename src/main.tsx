@@ -22,10 +22,9 @@ buildWorld();
 
 /* ===== Animation Loop ===== */
 
-renderer.setAnimationLoop((timestamp) => {
-  timer.update(timestamp);
-  // Clamp so a long hitch can't fling animals across the map
-  const dt = Math.min(timer.getDelta(), 0.1);
+renderer.setAnimationLoop(() => {
+  timer.update();
+  const dt = Math.max(0, Math.min(timer.getDelta(), 0.1)); // no negative or massive dt
   const time = timer.getElapsed();
 
   updatePlayer();
