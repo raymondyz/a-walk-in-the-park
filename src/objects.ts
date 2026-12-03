@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { loader, scene } from './core';
+import { camera, loader, scene } from './core';
 import { terrainHeight, terrainNormal } from './terrain';
 import { waterMaterial, ponds } from './water';
 import { colliders, circleCollider, boxCollider } from './collision';
 import { sceneDict } from './detection';
 import { enableModelShadows } from './models';
+import { registerPhotograph } from './photograph';
 
 // model imports
 import treeModelUrl from '../3d_models_glb_files/pine_tree.glb?url';
@@ -12,6 +13,7 @@ import benchModelUrl from '../3d_models_glb_files/bench.glb?url';
 import duckModelUrl from '../3d_models_glb_files/duck.glb?url';
 import rabbitModelUrl from '../3d_models_glb_files/rabbit.glb?url';
 import pondModelUrl from '../3d_models_glb_files/sub_plane.glb?url';
+import photographModelUrl from '../3d_models_glb_files/photograph.glb?url';
 
 export function createTree(x: number, z: number): void {
 
@@ -95,4 +97,32 @@ export function createPond(x: number, z: number): void
   }, undefined, (error) => {
     console.error('Unable to load sub_plane.glb', error);
   });
+}
+
+export async function createPhotograph(photo: string): Promise<THREE.Group> {
+  const gltf = await loader.loadAsync(photographModelUrl);
+  const photograph = gltf.scene;
+  const pictureMesh = photograph.getObjectByName('picture');
+
+  if (!(pictureMesh instanceof THREE.Mesh)) {
+    throw new Error('photograph.glb is missing its picture mesh');
+  }
+
+  const texture = await new THREE.TextureLoader().loadAsync(photo);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.flipY = false;
+  texture.needsUpdate = true;
+  // The GLB picture plane is behind its backing, so bring it forward.
+  pictureMesh.position.z = 0.04;
+  pictureMesh.material = new THREE.MeshBasicMaterial({
+    map: texture,
+    side: THREE.DoubleSide
+  });
+  // Adjust these camera-local values to move or resize the photo on screen.
+  photograph.position.set(0, 0, -2);
+  photograph.scale.setScalar(0.5);
+  camera.add(photograph);
+  registerPhotograph(photograph);
+
+  return photograph;
 }

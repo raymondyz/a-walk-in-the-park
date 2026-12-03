@@ -5,6 +5,7 @@ import { buildWorld } from './world';
 import { updatePlayer } from './player';
 import { updateWater } from './water';
 import { updateAnimals } from './animals/animal';
+import { animatePhotograph } from './photograph';
 import App from './App';
 
 const app = document.getElementById('react-root');
@@ -30,5 +31,6 @@ renderer.setAnimationLoop((timestamp) => {
   updatePlayer();
   updateAnimals(dt, time);
   updateWater(time);
+  animatePhotograph(time);
   renderer.render(scene, camera);
 });

@@ -1,6 +1,8 @@
 import { renderer, scene, camera } from './core';
 import { checkObjectsInView, objectsTakenPictureOf } from './detection';
+import { createPhotograph } from './objects';
 import { completeTask, tasksList } from './tasks';
+import { setShouldMove } from './photograph';
 
 const startTime = new Date().getTime();
 
@@ -15,6 +17,11 @@ function takeScreenshot() : void {
   const elapsedTime = (photoTime - startTime) / 1000;
 
   photoGallery.push([dataURL, elapsedTime, [camera.position.x, camera.position.y, camera.position.z]]);
+  void createPhotograph(dataURL)
+    .then(() => setShouldMove(true))
+    .catch((error: unknown) => {
+      console.error('Unable to create photograph', error);
+    });
 
   // const context = document.createElement('canvas').getContext('2d')!;
   // context.canvas.width = renderer.domElement.width;
