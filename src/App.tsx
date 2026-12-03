@@ -5,6 +5,7 @@ import CameraOverlay from './components/CameraOverlay';
 import { photoGallery } from './photos';
 import { populateTasks, tasksList } from './tasks';
 import { handleCameraShoot, unlockControls, lockControls } from './player';
+import { shouldMove } from './photograph';
 
 export default function App() {
   const [UIShown, setUIShown] = useState(false);
@@ -28,7 +29,7 @@ export default function App() {
 
     function handleShootClick() {
       if (UIShownRef.current) return;
-      if (handleCameraShoot()) setFlashCount((prev) => prev + 1);
+      if (handleCameraShoot() && !shouldMove) setFlashCount((prev) => prev + 1);
     }
 
     window.addEventListener('keydown', handlePanelKey);

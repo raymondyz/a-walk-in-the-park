@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { timer } from './core';
+import {setCanTakePhoto} from './photos';
 
 let photoObject: THREE.Object3D | null = null;
-let shouldMove = true;
-const yValToStop = 7;
+export let shouldMove = true;
+const yValToStop = 9;
 let photoAnimationStart = 0;
 const photoAnimationEnabled = true; // Set true to re-enable the tan-based movement while testing.
 
@@ -38,5 +39,9 @@ export function animatePhotograph(time: number): void {
     if (!photoAnimationEnabled || !shouldMove || !photoObject) return;
 
     photoObject.position.y = Math.tan( 1.3 * (time - photoAnimationStart) + 5) + .5;
-    if (photoObject.position.y > yValToStop) shouldMove = false;
+    if (photoObject.position.y > yValToStop)
+    {
+        shouldMove = false;
+        setCanTakePhoto(true);
+    }
 }

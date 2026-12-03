@@ -8,6 +8,12 @@ const startTime = new Date().getTime();
 
 export const photoGallery: any[] = [];
 
+let canTakePhoto = true;
+
+export function setCanTakePhoto(value: boolean): void {
+  canTakePhoto = value;
+}
+
 function takeScreenshot() : void {
   // Render the scene to make sure it's up to date
   renderer.render(scene, camera);
@@ -16,6 +22,7 @@ function takeScreenshot() : void {
   const photoTime = new Date().getTime();
   const elapsedTime = (photoTime - startTime) / 1000;
 
+  canTakePhoto = false;
   photoGallery.push([dataURL, elapsedTime, [camera.position.x, camera.position.y, camera.position.z]]);
   void createPhotograph(dataURL)
     .then(() => setShouldMove(true))
@@ -34,6 +41,10 @@ function takeScreenshot() : void {
 
 export function handleCameraAction()
 {
+  if (!canTakePhoto) {
+    console.log("Cannot take photo yet. Please wait for the animation to finish.");
+    return;
+  }
   // let img : ImageData = takeScreenshot();
   takeScreenshot();
   objectsTakenPictureOf.length = 0;
