@@ -5,7 +5,7 @@ let photoObject: THREE.Object3D | null = null;
 let shouldMove = true;
 const yValToStop = 7;
 let photoAnimationStart = 0;
-const photoAnimationEnabled = false; // Set true to re-enable the tan-based movement while testing.
+const photoAnimationEnabled = true; // Set true to re-enable the tan-based movement while testing.
 
 export function setShouldMove(value: boolean): void {
     shouldMove = value;
@@ -37,6 +37,6 @@ export function updatePhotographImage(imageURL: string): void {
 export function animatePhotograph(time: number): void {
     if (!photoAnimationEnabled || !shouldMove || !photoObject) return;
 
-    photoObject.position.y = Math.tan(0.5 * (time - photoAnimationStart) + 5) + 4;
+    photoObject.position.y = Math.tan( 1.3 * (time - photoAnimationStart) + 5) + .5;
     if (photoObject.position.y > yValToStop) shouldMove = false;
 }
