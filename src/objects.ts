@@ -6,7 +6,7 @@ import { initBalloon } from './balloon';
 import { colliders, circleCollider, boxCollider } from './collision';
 import { sceneDict } from './detection';
 import { enableModelShadows } from './models';
-import { registerPhotograph } from './photograph';
+import { registerPhotograph, setPhotographTexture } from './photograph';
 
 // model imports
 import treeModelUrl from '../3d_models_glb_files/pine_tree.glb?url';
@@ -126,15 +126,9 @@ export async function createPhotograph(photo: string): Promise<THREE.Group> {
   }
 
   const texture = await new THREE.TextureLoader().loadAsync(photo);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.flipY = false;
-  texture.needsUpdate = true;
   // The GLB picture plane is behind its backing, so bring it forward.
   pictureMesh.position.z = 0.04;
-  pictureMesh.material = new THREE.MeshBasicMaterial({
-    map: texture,
-    side: THREE.DoubleSide
-  });
+  setPhotographTexture(pictureMesh, texture);
   // Adjust these camera-local values to move or resize the photo on screen.
   photograph.position.set(0, 0, -2);
   photograph.scale.setScalar(0.5);
