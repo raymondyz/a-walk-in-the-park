@@ -5,7 +5,17 @@ import { camera, scene } from './core';
 const frustum = new THREE.Frustum();
 frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
 
-export type ObjectTag = 'tree' | 'bench' | 'duck' | 'rabbit' | 'pond' | 'bird';
+// Object and the max distance allowed to count as a photo
+export const detectionDistances = {
+  tree: 15,
+  bench: 10,
+  duck: 7.5,
+  rabbit: 7.5,
+  pond: 15,
+  bird: 50,
+} as const;
+
+export type ObjectTag = keyof typeof detectionDistances;
 
 export const sceneDict = new Map<THREE.Object3D, ObjectTag>();
 
@@ -36,24 +46,13 @@ export function checkObjectsInView()
         const targetPoint = new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3()).add(randomOffset);
         let ray = new THREE.Raycaster(camera.position, targetPoint.sub(camera.position).normalize());
         let intersection = ray.intersectObjects(scene.children, true)[0];
-        const pondIntersection = tag === 'pond'
-          ? ray.intersectObject(object, true)[0]
-          : undefined;
-
-        if (tag === 'pond') {
-          console.log({
-            nearestHit: intersection?.object.name,
-            nearestDistance: intersection?.distance,
-            pondDistance: pondIntersection?.distance
-          });
-        }
 
         let hitObject: THREE.Object3D | null = intersection?.object ?? null;
         while(hitObject && hitObject !== object) {
           hitObject = hitObject.parent;
         }
 
-        if(hitObject === object && intersection)
+        if(hitObject === object && intersection && intersection.distance <= detectionDistances[tag])
         {
           objectsTakenPictureOf.push([tag, intersection.distance]);
           console.log(`You took a picture of a ${tag}, ${intersection.distance} units away!`);

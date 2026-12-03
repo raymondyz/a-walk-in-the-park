@@ -12,7 +12,7 @@ type RabbitState = 'idle' | 'wander' | 'turn' | 'hop';
 // how long each state lasts, [min, max] seconds
 const stateDurations: Record<'idle' | 'wander', [number, number]> = {
   idle: [0.2, 0.6],
-  wander: [4, 10]
+  wander: [2, 4]
 };
 
 const walkSpeed = 2.0;
