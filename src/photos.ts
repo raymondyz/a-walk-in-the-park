@@ -39,7 +39,7 @@ function takeScreenshot() : void {
   // return imageData;
 }
 
-export function handleCameraAction()
+export function handleCameraAction(onTaskCompleted: (description: string) => void)
 {
   if (!canTakePhoto) {
     console.log("Cannot take photo yet. Please wait for the animation to finish.");
@@ -74,6 +74,10 @@ export function handleCameraAction()
   }
 
   if (closestTaskIndex !== -1) {
-    completeTask(satisfiedTasks[closestTaskIndex]);
+    const task = satisfiedTasks[closestTaskIndex];
+    const description = task.description;
+
+    completeTask(task);
+    onTaskCompleted(description);
   }
 }

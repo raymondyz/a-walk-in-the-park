@@ -11,6 +11,23 @@ export default function App() {
   const [UIShown, setUIShown] = useState(false);
   const UIShownRef = useRef(UIShown);
   const [flashCount, setFlashCount] = useState(0);
+  const [taskToast, setTaskToast] = useState('');
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastTimer = useRef<number | null>(null);
+
+  function notifyTaskCompleted(description: string) {
+    setTaskToast(description);
+    setToastVisible(true);
+
+    if (toastTimer.current !== null) {
+      window.clearTimeout(toastTimer.current);
+    }
+
+    toastTimer.current = window.setTimeout(() => {
+      setToastVisible(false);
+      toastTimer.current = null;
+    }, 3000);
+  }
 
   // Keep UIShownRef in sync with UIShown
   useEffect(() => {
@@ -29,7 +46,7 @@ export default function App() {
 
     function handleShootClick() {
       if (UIShownRef.current) return;
-      if (handleCameraShoot() && !shouldMove) setFlashCount((prev) => prev + 1);
+      if (handleCameraShoot(notifyTaskCompleted) && !shouldMove) setFlashCount((prev) => prev + 1);
     }
 
     window.addEventListener('keydown', handlePanelKey);
@@ -48,6 +65,11 @@ export default function App() {
     <>
       <CameraOverlay />
       <CameraFlash trigger={flashCount} />
+      <div className={`bg-green-400 border-green-900 border-4 fixed p-4 pointer-events-none right-8 top-8 rounded-lg transition-all duration-300
+        ${toastVisible ? 'opacity-100' : 'opacity-0'}`}
+      >
+        {taskToast && `"${taskToast}" completed!`}
+      </div>
       <UIPanel isOpen={UIShown} photosList={photoGallery} tasksList={tasksList} />
     </>
   )

@@ -56,9 +56,9 @@ window.addEventListener('keyup', (event) => {
   }
 });
 
-export function handleCameraShoot(): boolean {
+export function handleCameraShoot(onTaskCompleted: (desription: string) => void): boolean {
   if (!controls.isLocked) return false;
-  handleCameraAction();
+  handleCameraAction(onTaskCompleted);
   return true;
 }
 
