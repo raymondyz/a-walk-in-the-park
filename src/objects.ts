@@ -13,6 +13,7 @@ import benchModelUrl from '../3d_models_glb_files/bench.glb?url';
 import duckModelUrl from '../3d_models_glb_files/duck.glb?url';
 import rabbitModelUrl from '../3d_models_glb_files/rabbit.glb?url';
 import pondModelUrl from '../3d_models_glb_files/sub_plane.glb?url';
+import balloonModelUrl from '../3d_models_glb_files/hot_air_balloon.glb?url';
 import photographModelUrl from '../3d_models_glb_files/photograph.glb?url';
 
 export function createTree(x: number, z: number): void {
@@ -96,6 +97,20 @@ export function createPond(x: number, z: number): void
     });
   }, undefined, (error) => {
     console.error('Unable to load sub_plane.glb', error);
+  });
+}
+
+export function createBalloon(x: number, y: number, z: number): void {
+  loader.load(balloonModelUrl, (gltf) => {
+    const balloon = gltf.scene;
+    balloon.position.set(x, y, z);
+    balloon.scale.setScalar(8);
+    enableModelShadows(balloon);
+    scene.add(balloon);
+    sceneDict.set(balloon, 'balloon');
+    // colliders.push(circleCollider(x, z, 1.0));
+  }, undefined, (error) => {
+    console.error('Unable to load hot_air_balloon.glb', error);
   });
 }
 

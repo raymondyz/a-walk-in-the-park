@@ -1,4 +1,4 @@
-import { createTree, createBench, createPond } from './objects';
+import { createTree, createBench, createPond, createBalloon } from './objects';
 import { spawnDucks } from './animals/duck';
 import { spawnRabbits } from './animals/rabbit';
 import { spawnFlock } from './animals/bird';
@@ -17,6 +17,7 @@ export function buildWorld(): void {
 
   createBench(10.8,12);
   createPond(30, 30);
+  createBalloon(75, 50, 80);
   spawnDucks(6).catch((error) => console.error('Unable to load duck.glb', error));
   spawnRabbits(6).catch((error) => console.error('Unable to load rabbit.glb', error));
   spawnFlock(12, 10, 30).catch((error) => console.error('Unable to load bird.glb', error));

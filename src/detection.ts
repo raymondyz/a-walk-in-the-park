@@ -12,6 +12,7 @@ export const detectionDistances = {
   duck: 7.5,
   rabbit: 7.5,
   pond: 15,
+  balloon: 50,
   bird: 50,
 } as const;
 
