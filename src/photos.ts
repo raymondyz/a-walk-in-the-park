@@ -35,17 +35,27 @@ export function handleCameraAction()
   // scanScreen(img);
 
   // Handle task completion
+  const satisfiedTasks = tasksList.filter((task) =>
+    objectsTakenPictureOf.some(([tag]) => tag === task.objectNeeded)
+  );
+
+  let closestDistance = Infinity;
+  let closestTaskIndex = -1;
+
+  // Find first task not completed
   for (let i = 0; i < objectsTakenPictureOf.length; ++i) {
-    const satisfiedTasks = tasksList.filter((task) =>
-      objectsTakenPictureOf.includes(task.objectNeeded)
+    const [tag, distance] = objectsTakenPictureOf[i]
+    const taskIndex = satisfiedTasks.findIndex((task) =>
+      !task.completed && task.objectNeeded === tag
     );
 
-    // Find first task not completed
-    for (let j = 0; j < satisfiedTasks.length; ++j) {
-      if (!satisfiedTasks[j].completed) {
-        completeTask(satisfiedTasks[j]);
-        return;
-      }
+    if (taskIndex !== -1 && distance < closestDistance) {
+      closestDistance = distance;
+      closestTaskIndex = taskIndex;
     }
+  }
+
+  if (closestTaskIndex !== -1) {
+    completeTask(satisfiedTasks[closestTaskIndex]);
   }
 }

@@ -24,8 +24,18 @@ export function populateTasks() {
         completed: false
     });
     addTask({
+        description: 'Photograph a rabbit',
+        objectNeeded: 'rabbit', 
+        completed: false
+    });
+    addTask({
         description: 'Photograph a pond',
         objectNeeded: 'pond',
+        completed: false
+    });
+    addTask({
+        description: 'Photograph a bench',
+        objectNeeded: 'bench', 
         completed: false
     });
 }

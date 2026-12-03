@@ -9,7 +9,7 @@ export type ObjectTag = 'tree' | 'bench' | 'duck' | 'rabbit' | 'pond' | 'bird';
 
 export const sceneDict = new Map<THREE.Object3D, ObjectTag>();
 
-export const objectsTakenPictureOf: ObjectTag[] = [];
+export const objectsTakenPictureOf: [ObjectTag, number][] = [];
 
 // attempt one: frustum based detection.
 
@@ -35,17 +35,28 @@ export function checkObjectsInView()
         const randomOffset = new THREE.Vector3((Math.random() - 0.5) * randomOffsetVal, (Math.random() - 0.5) * randomOffsetVal, (Math.random() - 0.5) * randomOffsetVal);
         const targetPoint = new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3()).add(randomOffset);
         let ray = new THREE.Raycaster(camera.position, targetPoint.sub(camera.position).normalize());
-        let intersects = ray.intersectObjects(scene.children, true)[0];
+        let intersection = ray.intersectObjects(scene.children, true)[0];
+        const pondIntersection = tag === 'pond'
+          ? ray.intersectObject(object, true)[0]
+          : undefined;
 
-        let hitObject: THREE.Object3D | null = intersects?.object ?? null;
+        if (tag === 'pond') {
+          console.log({
+            nearestHit: intersection?.object.name,
+            nearestDistance: intersection?.distance,
+            pondDistance: pondIntersection?.distance
+          });
+        }
+
+        let hitObject: THREE.Object3D | null = intersection?.object ?? null;
         while(hitObject && hitObject !== object) {
           hitObject = hitObject.parent;
         }
 
-        if(hitObject === object)
+        if(hitObject === object && intersection)
         {
-          objectsTakenPictureOf.push(tag);
-          console.log(`You took a picture of a ${tag}!`);
+          objectsTakenPictureOf.push([tag, intersection.distance]);
+          console.log(`You took a picture of a ${tag}, ${intersection.distance} units away!`);
           break;
         }
       }
