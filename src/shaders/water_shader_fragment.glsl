@@ -7,7 +7,7 @@ uniform vec3 uShallowColor;
 uniform vec3 uDeepColor;
 uniform float uAlpha;
 
-void main() {
+void main() { //water shader found online
     // Approximate surface normal from world position changes across pixels
     vec3 dPdx = dFdx(vWorldPos);
     vec3 dPdy = dFdy(vWorldPos);

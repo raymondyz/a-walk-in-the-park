@@ -1,6 +1,6 @@
 import './style.css';
 import { createRoot } from 'react-dom/client';
-import { renderer, scene, camera, timer } from './core';
+import { renderer, timer } from './core';
 import { buildWorld } from './world';
 import { updatePlayer } from './player';
 import { updateWater } from './water';
@@ -8,6 +8,7 @@ import { updateAnimals } from './animals/animal';
 import { animatePhotograph } from './photograph';
 import App from './App';
 import { updateBalloon } from './balloon';
+import { renderPostProcessing } from './PostProcessing';
 
 const app = document.getElementById('react-root');
 if (!app) throw new Error('Missing app');
@@ -33,5 +34,5 @@ renderer.setAnimationLoop(() => {
   updateWater(time);
   updateBalloon(time);
   animatePhotograph(time);
-  renderer.render(scene, camera);
+  renderPostProcessing();
 });

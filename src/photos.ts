@@ -1,4 +1,5 @@
-import { renderer, scene, camera } from './core';
+import { camera, renderer } from './core';
+import { renderPostProcessing } from './PostProcessing';
 import { checkObjectsInView, objectsTakenPictureOf } from './detection';
 import { createPhotograph } from './objects';
 import { completeTask, tasksList } from './tasks';
@@ -16,7 +17,7 @@ export function setCanTakePhoto(value: boolean): void {
 
 function takeScreenshot() : void {
   // Render the scene to make sure it's up to date
-  renderer.render(scene, camera);
+  renderPostProcessing();
 
   const dataURL = renderer.domElement.toDataURL('image/png');
   const photoTime = new Date().getTime();
