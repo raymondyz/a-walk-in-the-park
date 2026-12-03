@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { colliders } from '../collision';
 import type { Animal } from './animal';
+import { terrainHeight } from '../terrain';
 
 export const parkBounds = { minX: -5, maxX: 45, minZ: -5, maxZ: 45 };
 
@@ -75,4 +76,43 @@ export function avoidColliders(animal: Animal, out: THREE.Vector3, lookAhead = 1
   }
 
   return out.multiplyScalar(animal.maxForce);
+}
+
+/* ===== Birboids ===== */
+
+// turn a target direction into a steering force
+function steerTowards(animal: Animal, direction: THREE.Vector3): THREE.Vector3 {
+  if (direction.lengthSq() === 0) return direction;
+  return direction.setLength(animal.maxSpeed).sub(animal.velocity);
+}
+
+export function separation(animal: Animal, others: Animal[], range: number, out: THREE.Vector3): THREE.Vector3 {
+  out.set(0, 0, 0);
+  const rangeSq = range * range;
+  for (const other of others) {
+    point.subVectors(animal.position, other.position);
+    const distSq = point.lengthSq();
+    if (distSq > 0 && distSq < rangeSq) out.addScaledVector(point, 1 / distSq); // direction / distance
+  }
+  return steerTowards(animal, out);
+}
+
+export function alignment(animal: Animal, others: Animal[], out: THREE.Vector3): THREE.Vector3 {
+  out.set(0, 0, 0);
+  for (const other of others) out.add(other.velocity);
+  return steerTowards(animal, out);
+}
+
+export function cohesion(animal: Animal, others: Animal[], out: THREE.Vector3): THREE.Vector3 {
+  out.set(0, 0, 0);
+  if (others.length === 0) return out;
+  for (const other of others) out.add(other.position);
+  out.divideScalar(others.length).sub(animal.position);
+  return steerTowards(animal, out);
+}
+
+export function stayInHeightBand(animal: Animal, minHeight: number, maxHeight: number, out: THREE.Vector3): THREE.Vector3 {
+  const height = animal.position.y - terrainHeight(animal.position.x, animal.position.z);
+  const push = Math.max(minHeight - height, 0) - Math.max(height - maxHeight, 0);
+  return out.set(0, THREE.MathUtils.clamp(push, -1, 1) * animal.maxForce, 0);
 }
