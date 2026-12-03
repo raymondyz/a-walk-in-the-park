@@ -20,7 +20,7 @@ export function buildWorld(): void {
   createBalloon(75, 50, 80);
   spawnDucks(6).catch((error) => console.error('Unable to load duck.glb', error));
   spawnRabbits(6).catch((error) => console.error('Unable to load rabbit.glb', error));
-  spawnFlock(12, 10, 30).catch((error) => console.error('Unable to load bird.glb', error));
-  spawnFlock(8, 30, 10).catch((error) => console.error('Unable to load bird.glb', error));
+  spawnFlock(10, 10, 30).catch((error) => console.error('Unable to load bird.glb', error));
+  spawnFlock(6, 30, 10).catch((error) => console.error('Unable to load bird.glb', error));
 
 }
