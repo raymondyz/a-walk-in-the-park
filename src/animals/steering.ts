@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { colliders } from '../collision';
-import type { Animal } from './animal';
+import { neighbours, type Animal } from './animal';
 import { terrainHeight } from '../terrain';
 
 export const parkBounds = { minX: -5, maxX: 45, minZ: -5, maxZ: 45 };
@@ -109,6 +109,36 @@ export function cohesion(animal: Animal, others: Animal[], out: THREE.Vector3): 
   for (const other of others) out.add(other.position);
   out.divideScalar(others.length).sub(animal.position);
   return steerTowards(animal, out);
+}
+
+export type FlockParams = {
+  perception: number; // how far it can see other members
+  personalSpace: number; // distance when separation kicks in
+  separation: number;
+  alignment: number;
+  cohesion: number;
+};
+
+export const defaultFlock: FlockParams = {
+  perception: 6,
+  personalSpace: 1.8,
+  separation: 1.5,
+  alignment: 1,
+  cohesion: 1,
+};
+
+const part = new THREE.Vector3();
+
+// separation + alignment + cohesion with nearby animals of the same kind
+export function flock(animal: Animal, params: FlockParams, out: THREE.Vector3): THREE.Vector3 {
+  out.set(0, 0, 0);
+  const others = neighbours(animal, params.perception);
+  if (others.length === 0) return out;
+
+  out.addScaledVector(separation(animal, others, params.personalSpace, part), params.separation);
+  out.addScaledVector(alignment(animal, others, part), params.alignment);
+  out.addScaledVector(cohesion(animal, others, part), params.cohesion);
+  return out;
 }
 
 export function stayInHeightBand(animal: Animal, minHeight: number, maxHeight: number, out: THREE.Vector3): THREE.Vector3 {

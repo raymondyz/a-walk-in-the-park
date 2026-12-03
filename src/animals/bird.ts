@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { Animal, neighbours, spawnAnimal } from './animal';
-import { alignment, avoidColliders, cohesion, separation, stayInBounds, stayInHeightBand, wander } from './steering';
+import { Animal, spawnAnimal } from './animal';
+import { avoidColliders, flock, stayInBounds, stayInHeightBand, wander, type FlockParams } from './steering';
 import { terrainHeight } from '../terrain';
 import { cloneSkinned, enableModelShadows, loadGLTF } from '../models';
 import birdModelUrl from '../../3d_models_glb_files/bird.glb?url';
@@ -8,11 +8,19 @@ import birdModelUrl from '../../3d_models_glb_files/bird.glb?url';
 const cruiseSpeed = 6;
 const minSpeed = 3;
 const maxClimb = 2;
-const perception = 6; // how far a bird can see others in flock
-const personalSpace = 1.8;
 const minHeight = 16; // above the ground
 const maxHeight = 30;
 const treeTop = 23;
+
+const birdFlock: FlockParams = {
+  perception: 6,
+  personalSpace: 2.4,
+  separation: 1.8,
+  alignment: 0.3,
+  cohesion: 0.2,
+};
+
+if (import.meta.env.DEV) Object.assign(window, { birdFlock }); // e.g. birdFlock.cohesion = 2 in DevTools
 
 const force = new THREE.Vector3();
 
@@ -42,11 +50,7 @@ class Bird extends Animal {
   }
 
   protected think(dt: number): void {
-    const flock = neighbours(this, perception);
-
-    this.acceleration.addScaledVector(separation(this, flock, personalSpace, force), 1.5);
-    this.acceleration.addScaledVector(alignment(this, flock, force), 1);
-    this.acceleration.addScaledVector(cohesion(this, flock, force), 1);
+    this.acceleration.add(flock(this, birdFlock, force));
     this.acceleration.addScaledVector(wander(this, dt, force), 0.3);
     this.acceleration.addScaledVector(stayInBounds(this, force, 10), 2);
     this.acceleration.addScaledVector(stayInHeightBand(this, minHeight, maxHeight, force), 2);
@@ -113,7 +117,7 @@ export async function spawnFlock(count: number, x: number, z: number): Promise<v
     const bx = x + THREE.MathUtils.randFloatSpread(6);
     const bz = z + THREE.MathUtils.randFloatSpread(6);
     const by = terrainHeight(bx, bz) + THREE.MathUtils.randFloat(minHeight, maxHeight);
-    
+
     spawnAnimal(new Bird(model, clip, bx, by, bz));
   }
 }
