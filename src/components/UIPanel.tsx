@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { type Task } from "../tasks";
 
 type UIPanelProps = {
@@ -12,6 +13,11 @@ type PhotosPanelProps = {
 
 type TasksPanelProps = {
     tasksList: Task[];
+}
+
+type TaskCardProps = {
+    task: Task;
+    index: number;
 }
 
 function PhotosPanel({ photosList }: PhotosPanelProps) {
@@ -31,14 +37,20 @@ function PhotosPanel({ photosList }: PhotosPanelProps) {
 function TasksPanel({ tasksList }: TasksPanelProps) {
     return (
         <div className="flex-1 bg-taupe-400/70 p-4 rounded-lg">
-            <h1 className="text-2xl text-white">Tasks:</h1>
-            <div>
+            <h1 className="text-2xl mb-2">Tasks:</h1>
+            <div className="flex flex-col gap-4">
                 {tasksList.map((task, index) => (
-                    <div key={index}>
-                        <p>{task.description}</p>
-                    </div>
+                    <TaskCard task={task} index={index} />
                 ))}
             </div>
+        </div>
+    );
+}
+
+function TaskCard({ task, index }: TaskCardProps) {
+    return (
+        <div className={task.completed ? "bg-green-400/30 p-4 rounded-md" : "bg-gray-300/30 p-4 rounded-md"} key={index}>
+            <p className={task.completed ? "line-through text-gray-600" : ""}>{task.description}</p>
         </div>
     );
 }
