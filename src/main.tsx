@@ -7,6 +7,7 @@ import { updateWater } from './water';
 import { updateAnimals } from './animals/animal';
 import { animatePhotograph } from './photograph';
 import App from './App';
+import { updateBalloon } from './balloon';
 
 const app = document.getElementById('react-root');
 if (!app) throw new Error('Missing app');
@@ -30,6 +31,7 @@ renderer.setAnimationLoop(() => {
   updatePlayer();
   updateAnimals(dt, time);
   updateWater(time);
+  updateBalloon(time);
   animatePhotograph(time);
   renderer.render(scene, camera);
 });

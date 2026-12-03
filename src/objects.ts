@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { camera, loader, scene } from './core';
 import { terrainHeight, terrainNormal } from './terrain';
 import { waterMaterial, ponds } from './water';
+import { initBalloon } from './balloon';
 import { colliders, circleCollider, boxCollider } from './collision';
 import { sceneDict } from './detection';
 import { enableModelShadows } from './models';
@@ -104,6 +105,7 @@ export function createBalloon(x: number, y: number, z: number): void {
   loader.load(balloonModelUrl, (gltf) => {
     const balloon = gltf.scene;
     balloon.position.set(x, y, z);
+    initBalloon(balloon, y);
     balloon.scale.setScalar(8);
     enableModelShadows(balloon);
     scene.add(balloon);
