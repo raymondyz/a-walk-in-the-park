@@ -1,7 +1,7 @@
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { camera, photographLayer, renderer, scene } from './core';
+import { camera, defaultFOV, photographLayer, renderer, scene } from './core';
 import bwVertexShader from './shaders/bw_Vertex.glsl?raw';
 import bwFragmentShader from './shaders/bw_fragment.glsl?raw';
 import sepiaVertexShader from './shaders/sepia_vertex.glsl?raw';
@@ -72,6 +72,7 @@ window.addEventListener('resize', () => {
 
 export function renderPostProcessing(): void {
   const cameraLayers = camera.layers.mask;
+  const cameraFOV = camera.fov;
   const background = scene.background;
   const autoClear = renderer.autoClear;
 
@@ -83,9 +84,13 @@ export function renderPostProcessing(): void {
     camera.layers.set(photographLayer);
     renderer.autoClear = false;
     renderer.clearDepth();
+    camera.fov = defaultFOV;
+    camera.updateProjectionMatrix();
     renderer.render(scene, camera);
   } finally {
     camera.layers.mask = cameraLayers;
+    camera.fov = cameraFOV;
+    camera.updateProjectionMatrix();
     scene.background = background;
     renderer.autoClear = autoClear;
   }
