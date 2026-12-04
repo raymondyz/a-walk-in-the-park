@@ -1,8 +1,8 @@
 import { camera, renderer } from './core';
 import { renderPostProcessing } from './PostProcessing';
-import { checkObjectsInView, objectsTakenPictureOf } from './detection';
+import { checkObjectsInView, objectsTakenPictureOf, type ObjectTag } from './detection';
 import { createPhotograph } from './objects';
-import { completeTask, tasksList } from './tasks';
+import { completeTask, tasksList, type Task } from './tasks';
 import { setShouldMove } from './photograph';
 
 const startTime = new Date().getTime();
@@ -54,31 +54,41 @@ export function handleCameraAction(onTaskCompleted: (description: string) => voi
   // scanScreen(img);
 
   // Handle task completion
-  const satisfiedTasks = tasksList.filter((task) =>
-    objectsTakenPictureOf.some(([tag]) => tag === task.objectNeeded)
-  );
+  const detectedCounts = new Map<ObjectTag, number>();
+  for (const [tag] of objectsTakenPictureOf) {
+    detectedCounts.set(tag, (detectedCounts.get(tag) ?? 0) + 1);
+  }
 
+  const satisfiedTasks = tasksList.filter((task) => {
+    if (task.completed) return false;
+
+    const remainingCounts = new Map(detectedCounts);
+    for (const requiredTag of task.objectNeeded) {
+      const count = remainingCounts.get(requiredTag) ?? 0;
+      if (count === 0) return false;
+      remainingCounts.set(requiredTag, count - 1);
+    }
+    return true;
+  });
+
+  let closestTask: Task | undefined;
   let closestDistance = Infinity;
-  let closestTaskIndex = -1;
 
   // Find first task not completed
-  for (let i = 0; i < objectsTakenPictureOf.length; ++i) {
-    const [tag, distance] = objectsTakenPictureOf[i]
-    const taskIndex = satisfiedTasks.findIndex((task) =>
-      !task.completed && task.objectNeeded === tag
-    );
+  for (const task of satisfiedTasks) {
+    const requiredTags = new Set(task.objectNeeded);
 
-    if (taskIndex !== -1 && distance < closestDistance) {
-      closestDistance = distance;
-      closestTaskIndex = taskIndex;
+    for (const [tag, distance] of objectsTakenPictureOf) {
+      if (requiredTags.has(tag) && distance < closestDistance) {
+        closestDistance = distance;
+        closestTask = task;
+      }
     }
   }
 
-  if (closestTaskIndex !== -1) {
-    const task = satisfiedTasks[closestTaskIndex];
-    const description = task.description;
-
-    completeTask(task);
+  if (closestTask) {
+    const description = closestTask.description;
+    completeTask(closestTask);
     onTaskCompleted(description);
   }
 }

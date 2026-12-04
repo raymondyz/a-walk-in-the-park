@@ -2,7 +2,7 @@ import type { ObjectTag } from "./detection";
 
 export type Task = {
     description: string,
-    objectNeeded: ObjectTag,
+    objectNeeded: ObjectTag[],
     completed: boolean
 }
 
@@ -15,27 +15,37 @@ function addTask(task: Task) {
 export function populateTasks() {
     addTask({
         description: 'Photograph a tree',
-        objectNeeded: 'tree',
+        objectNeeded: ['tree'],
         completed: false
     });
     addTask({
         description: 'Photograph a duck',
-        objectNeeded: 'duck', 
+        objectNeeded: ['duck'], 
         completed: false
     });
     addTask({
         description: 'Photograph a rabbit',
-        objectNeeded: 'rabbit', 
+        objectNeeded: ['rabbit'], 
         completed: false
     });
     addTask({
         description: 'Photograph a pond',
-        objectNeeded: 'pond',
+        objectNeeded: ['pond'],
         completed: false
     });
     addTask({
         description: 'Photograph a bench',
-        objectNeeded: 'bench', 
+        objectNeeded: ['bench'], 
+        completed: false
+    });
+    addTask({
+        description: 'Photograph a duck and a rabbit',
+        objectNeeded: ['duck', 'rabbit'],
+        completed: false
+    });
+    addTask({
+        description: 'Photograph the hot air balloon with 3+ birds',
+        objectNeeded: ['balloon', 'bird', 'bird', 'bird'],
         completed: false
     });
 }
