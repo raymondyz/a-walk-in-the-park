@@ -7,6 +7,7 @@ import { colliders, circleCollider, boxCollider } from './collision';
 import { sceneDict } from './detection';
 import { enableModelShadows } from './models';
 import { registerPhotograph, setPhotographTexture } from './photograph';
+import { photographLayer } from './PostProcessing';
 
 // model imports
 import treeModelUrl from '../3d_models_glb_files/pine_tree.glb?url';
@@ -119,6 +120,7 @@ export function createBalloon(x: number, y: number, z: number): void {
 export async function createPhotograph(photo: string): Promise<THREE.Group> {
   const gltf = await loader.loadAsync(photographModelUrl);
   const photograph = gltf.scene;
+  photograph.traverse((object) => object.layers.set(photographLayer));
   const pictureMesh = photograph.getObjectByName('picture');
 
   if (!(pictureMesh instanceof THREE.Mesh)) {

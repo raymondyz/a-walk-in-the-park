@@ -4,9 +4,15 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { camera, renderer, scene } from './core';
 import bwVertexShader from './shaders/bw_Vertex.glsl?raw';
 import bwFragmentShader from './shaders/bw_fragment.glsl?raw';
+import sepiaVertexShader from './shaders/sepia_vertex.glsl?raw';
+import sepiaFragmentShader from './shaders/sepia_fragment.glsl?raw';
+import invertVertexShader from './shaders/invert_vertex.glsl?raw';
+import invertFragmentShader from './shaders/invert_fragment.glsl?raw';
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
+
+export const photographLayer = 1;
 
 export const shaderPasses: ShaderPass[] = [
   new ShaderPass({
@@ -15,6 +21,22 @@ export const shaderPasses: ShaderPass[] = [
     },
     vertexShader: bwVertexShader,
     fragmentShader: bwFragmentShader
+  }),
+
+  new ShaderPass({
+    uniforms: {
+      tDiffuse: { value: null }
+    },
+    vertexShader: sepiaVertexShader,
+    fragmentShader: sepiaFragmentShader
+  }),
+
+  new ShaderPass({
+    uniforms: {
+      tDiffuse: { value: null }
+    },
+    vertexShader: invertVertexShader,
+    fragmentShader: invertFragmentShader
   })
 ];
 
@@ -49,5 +71,22 @@ window.addEventListener('resize', () => {
 });
 
 export function renderPostProcessing(): void {
-  composer.render();
+  const cameraLayers = camera.layers.mask;
+  const background = scene.background;
+  const autoClear = renderer.autoClear;
+
+  try {
+    camera.layers.set(0);
+    composer.render();
+
+    scene.background = null;
+    camera.layers.set(photographLayer);
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    renderer.render(scene, camera);
+  } finally {
+    camera.layers.mask = cameraLayers;
+    scene.background = background;
+    renderer.autoClear = autoClear;
+  }
 }
