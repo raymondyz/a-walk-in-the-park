@@ -47,7 +47,14 @@ function handleInput(event: KeyboardEvent) {
   if (event.key === 'd') {
     movementVelocity.x = moveSpeed;
   }
+
+  if (event.code === 'Space') {
+    event.preventDefault();
+    camera.fov = defaultFOV;
+    camera.updateProjectionMatrix();
+  }
 }
+
 
 window.addEventListener('keydown', handleInput);
 
