@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { type Task } from "../tasks";
 
 type UIPanelProps = {
@@ -8,6 +9,8 @@ type UIPanelProps = {
 
 type PhotosPanelProps = {
     photosList: any[];
+    selectedPhotoIndex: number | null;
+    onPhotoClick: (index: number) => void;
 }
 
 type TasksPanelProps = {
@@ -19,16 +22,37 @@ type TaskCardProps = {
     index: number;
 }
 
-function PhotosPanel({ photosList }: PhotosPanelProps) {
+function PhotosPanel({ photosList, selectedPhotoIndex, onPhotoClick }: PhotosPanelProps) {
+    const isFullscreen = selectedPhotoIndex !== null;
+    const visibleIndices = isFullscreen ? [selectedPhotoIndex] : photosList.map((_, index) => index);
+
     return (
-        <div className="auto-rows-[32vh] flex-3 grid grid-cols-3 gap-4 h-full overflow-y-auto">
-            {photosList.map((photo, index) => (
-                <div className="bg-blue-400 h-[32vh] overflow-hidden relative rounded-md" key={index}>
-                    <img className="block h-full w-full object-cover" src={photo[0]}></img>
-                    <p className="absolute bottom-2 left-2 text-white z-20">{String(Math.floor(photo[1] / 60)).padStart(2, "0")}:{String(Math.floor(photo[1] % 60)).padStart(2, "0")}</p>
-                    <p className="absolute bottom-2 right-2 text-white z-20">Pos: ({photo[2][0].toFixed(2)}, {photo[2][1].toFixed(2)}, {photo[2][2].toFixed(2)})</p>
-                </div>
-            ))}
+        <div className={isFullscreen
+            ? "flex-1 min-h-0 min-w-0"
+            : "auto-rows-[32vh] flex-3 grid grid-cols-3 gap-4 h-full overflow-y-auto"
+        }>
+            {visibleIndices.map((index) => {
+                const photo = photosList[index];
+
+                return (
+                    <button
+                        type="button"
+                        className={isFullscreen
+                            ? "relative h-full w-full overflow-hidden rounded-md bg-black"
+                            : "relative h-[32vh] overflow-hidden rounded-md bg-blue-400"
+                        }
+                        key={index}
+                        onClick={() => onPhotoClick(index)}
+                    >
+                        <img
+                            className={`block h-full w-full ${isFullscreen ? "object-cover object-center" : "object-cover"}`}
+                            src={photo[0]}
+                        />
+                        <p className="absolute bottom-2 left-2 text-white z-20">{String(Math.floor(photo[1] / 60)).padStart(2, "0")}:{String(Math.floor(photo[1] % 60)).padStart(2, "0")}</p>
+                        <p className="absolute bottom-2 right-2 text-white z-20">Pos: ({photo[2][0].toFixed(2)}, {photo[2][1].toFixed(2)}, {photo[2][2].toFixed(2)})</p>
+                    </button>
+                );
+            })}
         </div>
     );
 }
@@ -55,13 +79,25 @@ function TaskCard({ task, index }: TaskCardProps) {
 }
 
 export default function UIPanel({ isOpen, photosList, tasksList }: UIPanelProps) {
+    const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
+
+    useEffect(() => {
+        if (!isOpen) setSelectedPhotoIndex(null);
+    }, [isOpen]);
+    
     if (!isOpen) return null;
 
     return (
         <div className="absolute inset-0 pointer-events-auto bg-black/30">
             <div id="ui-panel" className="absolute flex gap-6 rounded-2xl bg-yellow-500/70 p-4 inset-4 overflow-hidden">
-                <PhotosPanel photosList={photosList} />
-                <TasksPanel tasksList={tasksList} />
+                <PhotosPanel
+                    photosList={photosList} 
+                    selectedPhotoIndex={selectedPhotoIndex}
+                    onPhotoClick={(index) =>
+                        setSelectedPhotoIndex((current) => current === index ? null : index)
+                    }
+                />
+                {selectedPhotoIndex === null && <TasksPanel tasksList={tasksList} />}
             </div>
         </div>
     );
