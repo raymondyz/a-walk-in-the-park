@@ -12,12 +12,12 @@ export function waveHeight(x: number, z: number, time: number): number {
   return w1 + w2 + w3;
 }
 
-export type Pond = { minX: number; maxX: number; minZ: number; maxZ: number; level: number };
+export type Pond = { x: number; z: number; radius: number; level: number };
 export const ponds: Pond[] = [];
 
 export function pondAt(x: number, z: number): Pond | undefined {
   return ponds.find((pond) =>
-    x > pond.minX && x < pond.maxX && z > pond.minZ && z < pond.maxZ && terrainHeight(x, z) < pond.level
+    Math.hypot(x - pond.x, z - pond.z) < pond.radius && terrainHeight(x, z) < pond.level
   );
 }
 
@@ -30,8 +30,10 @@ export function randomWaterPoint(out: THREE.Vector3): boolean {
   if (ponds.length === 0) return false;
   const pond = ponds[Math.floor(Math.random() * ponds.length)];
   for (let attempt = 0; attempt < 30; attempt++) {
-    const x = THREE.MathUtils.randFloat(pond.minX, pond.maxX);
-    const z = THREE.MathUtils.randFloat(pond.minZ, pond.maxZ);
+    const angle = Math.random() * Math.PI * 2;
+    const distance = Math.sqrt(Math.random()) * pond.radius;
+    const x = pond.x + Math.cos(angle) * distance;
+    const z = pond.z + Math.sin(angle) * distance;
     if (isWater(x, z)) {
       out.set(x, pond.level, z);
       return true;
@@ -52,7 +54,7 @@ export const waterMaterial = new THREE.ShaderMaterial({
     },
     uShallowColor: { value: new THREE.Color(0x85b6ce) },
     uDeepColor: { value: new THREE.Color(0xcde5f9) },
-    uAlpha: { value: 0.95 }
+    uAlpha: { value: 0.8 }
   },
   transparent: true,
   depthWrite: false,
