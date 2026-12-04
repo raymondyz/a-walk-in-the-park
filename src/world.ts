@@ -1,5 +1,6 @@
 import { createBoundaries, createBench, createPond, createBalloon, createFolliage, createRandomTree } from './objects';
-import type { Area } from './placement';
+import { camera } from './core';
+import { reserveSpace, type Area } from './placement';
 import { spawnDucks } from './animals/duck';
 import { spawnRabbits } from './animals/rabbit';
 import { spawnFlock } from './animals/bird';
@@ -15,8 +16,9 @@ const treeArea: Area = { minX: -5, maxX: 45, minZ: -5, maxZ: 45 };
 
 export function buildWorld(): void {
   createBoundaries();
-  createBench(10.8, 12);
+  createBench(20, 30);
   createPond(26.5, 20, 2.5);
+  reserveSpace(camera.position.x, camera.position.z, 2); // keep trees off the player's spawn
 
   let missed = 0;
   for (let i = 0; i < treeCount; i++) {

@@ -83,7 +83,6 @@ export function createBench(x: number, z: number): void {
     const bench = gltf.scene;
     bench.position.set(x, terrainHeight(x,z)+.6, z);
     bench.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), terrainNormal(x, z));
-    bench.rotateY(Math.PI);
     enableModelShadows(bench);
     sceneDict.set(bench, 'bench');
     colliders.push(boxCollider(x, z, 2.86, 1.0, Math.PI));
