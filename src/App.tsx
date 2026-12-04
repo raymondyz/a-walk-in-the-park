@@ -63,7 +63,7 @@ export default function App() {
 
   return (
     <>
-      <CameraOverlay />
+      <CameraOverlay UIPanelOpen={UIShown} />
       <CameraFlash trigger={flashCount} />
       <div className={`bg-green-400 border-green-900 border-4 fixed p-4 pointer-events-none right-8 top-8 rounded-lg transition-all duration-300
         ${toastVisible ? 'opacity-100' : 'opacity-0'}`}
