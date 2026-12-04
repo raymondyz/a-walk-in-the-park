@@ -16,6 +16,12 @@ import rabbitModelUrl from '../3d_models_glb_files/rabbit.glb?url';
 import pondModelUrl from '../3d_models_glb_files/sub_plane.glb?url';
 import balloonModelUrl from '../3d_models_glb_files/hot_air_balloon.glb?url';
 import photographModelUrl from '../3d_models_glb_files/photograph.glb?url';
+//folliage models
+import flower_blueModelUrl from '../3d_models_glb_files/flower_blue.glb?url';
+import flower_redModelUrl from '../3d_models_glb_files/flower_red.glb?url';
+import flower_yellowModelUrl from '../3d_models_glb_files/flower_yellow.glb?url';
+import flower_cyanModelUrl from '../3d_models_glb_files/flower_cyan.glb?url';
+import grassTuftModelUrl from '../3d_models_glb_files/grass_tuft.glb?url';
 
 export function createTree(x: number, z: number): void {
 
@@ -137,4 +143,64 @@ export async function createPhotograph(photo: string): Promise<THREE.Group> {
   registerPhotograph(photograph);
 
   return photograph;
+}
+
+function placeFoliageOnTerrain(object: THREE.Object3D, x: number, z: number): void {
+  object.position.set(x, 0, z);
+  object.rotateY(Math.random() * 2 * Math.PI);
+  object.updateMatrixWorld(true);
+
+  const bounds = new THREE.Box3().setFromObject(object);
+  object.position.y = terrainHeight(x, z) - bounds.min.y;
+}
+
+export function createFolliage(x: number, z: number): void 
+{
+  let ranVal : number = Math.floor(Math.random() * 50);
+  
+
+  switch(ranVal) {
+    case 0:
+      loader.load(flower_blueModelUrl, (gltf) => {
+        const flower = gltf.scene;
+        placeFoliageOnTerrain(flower, x, z);
+        enableModelShadows(flower);
+        scene.add(flower);
+      });
+      break;
+    case 1:
+      loader.load(flower_redModelUrl, (gltf) => {
+        const flower = gltf.scene;
+        placeFoliageOnTerrain(flower, x, z);
+        enableModelShadows(flower);
+        scene.add(flower);
+      });
+      break;
+    case 2:
+      loader.load(flower_yellowModelUrl, (gltf) => {
+        const flower = gltf.scene;
+        placeFoliageOnTerrain(flower, x, z);
+        enableModelShadows(flower);
+        scene.add(flower);
+      });
+      break;
+    case 3:
+      loader.load(flower_cyanModelUrl, (gltf) => {
+        const flower = gltf.scene;
+        placeFoliageOnTerrain(flower, x, z);
+        enableModelShadows(flower);
+        scene.add(flower);
+      });
+      break;
+    default:
+      loader.load(grassTuftModelUrl, (gltf) => {
+        const grass = gltf.scene;
+        grass.scale.setScalar(3);
+        placeFoliageOnTerrain(grass, x, z);
+        enableModelShadows(grass);
+        scene.add(grass);
+      });
+      break;
+  }
+
 }
