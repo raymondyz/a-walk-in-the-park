@@ -23,6 +23,7 @@ import flower_blueModelUrl from '../3d_models_glb_files/flower_blue.glb?url';
 import flower_redModelUrl from '../3d_models_glb_files/flower_red.glb?url';
 import flower_yellowModelUrl from '../3d_models_glb_files/flower_yellow.glb?url';
 import flower_cyanModelUrl from '../3d_models_glb_files/flower_cyan.glb?url';
+import brown_mushroomModelUrl from '../3d_models_glb_files/brown_mushroom.glb?url';
 import grassTuftModelUrl from '../3d_models_glb_files/grass_tuft.glb?url';
 // Rocks models
 import rock1ModelUrl from '../3d_models_glb_files/rock1.glb?url';
@@ -253,6 +254,15 @@ export function createFolliage(area: Area): void
         placeFoliageOnTerrain(rock, x, z);
         enableModelShadows(rock);
         scene.add(rock);
+      });
+      break;
+    case 6:
+      loader.load(brown_mushroomModelUrl, (gltf) => {
+        const shroom = gltf.scene;
+        shroom.scale.set(0.1, 0.1, 0.1)
+        placeFoliageOnTerrain(shroom, x, z);
+        enableModelShadows(shroom);
+        scene.add(shroom);
       });
       break;
     default:
