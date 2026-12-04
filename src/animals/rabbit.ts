@@ -5,6 +5,7 @@ import { resolveCollisions } from '../collision';
 import { terrainHeight } from '../terrain';
 import { isWater } from '../water';
 import { enableModelShadows, loadModel } from '../models';
+import { contains, playArea, randomPoint } from '../placement';
 import rabbitModelUrl from '../../3d_models_glb_files/rabbit.glb?url';
 
 type RabbitState = 'idle' | 'wander' | 'turn' | 'hop';
@@ -56,7 +57,7 @@ class Rabbit extends Animal {
     const x = this.position.x + Math.sin(this.heading) * distance;
     const z = this.position.z + Math.cos(this.heading) * distance;
 
-    if (!isLand(x, z)) {
+    if (!isLand(x, z) || !contains(playArea, x, z, this.radius)) {
       this.setTimedState('wander');
       return;
     }
@@ -152,8 +153,7 @@ class Rabbit extends Animal {
 
 function randomLandPosition(): THREE.Vector2 {
   for (let attempt = 0; attempt < 30; attempt++) {
-    const x = THREE.MathUtils.randFloat(0, 40);
-    const z = THREE.MathUtils.randFloat(0, 40);
+    const { x, z } = randomPoint(playArea);
 
     if (!isWater(x, z)) return new THREE.Vector2(x, z);
   }

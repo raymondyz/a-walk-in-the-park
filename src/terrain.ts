@@ -23,9 +23,10 @@ export function terrainNormal(x: number, z: number): THREE.Vector3 {
   return new THREE.Vector3(-slopeX, 1, -slopeZ).normalize();
 }
 
-export const groundSize = 100;
+export const groundSize = 300;
+const groundSegments = groundSize * 2; // 0.5 m between ground vertices
 
-const groundGeometry = new THREE.PlaneGeometry(groundSize, groundSize, 256, 256)
+const groundGeometry = new THREE.PlaneGeometry(groundSize, groundSize, groundSegments, groundSegments)
 groundGeometry.rotateX(-Math.PI / 2)
 const ground = new THREE.Mesh(
   groundGeometry,

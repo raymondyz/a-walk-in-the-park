@@ -1,6 +1,6 @@
 import './style.css';
 import { createRoot } from 'react-dom/client';
-import { renderer, timer } from './core';
+import { renderer, timer, updateSun } from './core';
 import { buildWorld } from './world';
 import { updatePlayer } from './player';
 import { updateWater } from './water';
@@ -30,6 +30,7 @@ renderer.setAnimationLoop(() => {
   const time = timer.getElapsed();
 
   updatePlayer();
+  updateSun();
   updateAnimals(dt, time);
   updateWater(time);
   updateBalloon(time);

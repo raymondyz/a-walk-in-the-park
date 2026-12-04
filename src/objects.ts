@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { camera, loader, photographLayer, scene } from './core';
-import { groundSize, terrainHeight, terrainNormal } from './terrain';
+import { terrainHeight, terrainNormal } from './terrain';
 import { waterMaterial, ponds } from './water';
 import { initBalloon } from './balloon';
 import { colliders, circleCollider, boxCollider, pondColliders } from './collision';
 import { sceneDict } from './detection';
-import { enableModelShadows } from './models';
+import { enableModelShadows, loadModel } from './models';
 import { registerPhotograph, setPhotographTexture } from './photograph';
 import { findFreeSpot, reserveSpace, type Area } from './placement';
 
@@ -29,16 +29,22 @@ import grassTuftModelUrl from '../3d_models_glb_files/grass_tuft.glb?url';
 import rock1ModelUrl from '../3d_models_glb_files/rock1.glb?url';
 import rock2ModelUrl from '../3d_models_glb_files/rock2.glb?url';
 
-export function createBoundaries() {
-  const edge = groundSize / 2;
-  const wallThickness = 1;
-  const wallSpan = edge + wallThickness / 2;
+const wallThickness = 1;
+
+// invisible walls just outside the area
+export function createBorder(area: Area): void {
+  const { minX, maxX, minZ, maxZ } = area;
+  const centerX = (minX + maxX) / 2;
+  const centerZ = (minZ + maxZ) / 2;
+  const halfX = (maxX - minX) / 2 + wallThickness; // long enough to close the corners
+  const halfZ = (maxZ - minZ) / 2 + wallThickness;
+  const t = wallThickness / 2;
 
   colliders.push(
-    boxCollider(-edge, 0, wallThickness / 2, wallSpan),
-    boxCollider( edge, 0, wallThickness / 2, wallSpan),
-    boxCollider(0, -edge, wallSpan, wallThickness / 2),
-    boxCollider(0,  edge, wallSpan, wallThickness / 2),
+    boxCollider(minX - t, centerZ, t, halfZ),
+    boxCollider(maxX + t, centerZ, t, halfZ),
+    boxCollider(centerX, minZ - t, halfX, t),
+    boxCollider(centerX, maxZ + t, halfX, t),
   );
 }
 
@@ -47,8 +53,8 @@ const treeSpacing = 2.5;
 export function createTree(x: number, z: number, scale = THREE.MathUtils.randFloat(0.7, 1.5), modelUrl = broccoliTreeModelUrl): void {
   reserveSpace(x, z, treeSpacing * scale);
 
-  loader.load(modelUrl, (gltf) => {
-    const tree = gltf.scene;
+  loadModel(modelUrl).then((template) => {
+    const tree = template.clone();
     tree.position.set(x, terrainHeight(x,z), z);
     tree.rotateY(Math.random() * 2 * Math.PI);
     tree.scale.setScalar(scale);
@@ -56,23 +62,15 @@ export function createTree(x: number, z: number, scale = THREE.MathUtils.randFlo
     scene.add(tree);
     sceneDict.set(tree, 'tree');
     colliders.push(circleCollider(x, z, scale));
-  }, undefined, (error) => {
-    console.error('Unable to load broccoli_tree.glb', error);
-  });
+  }).catch((error) => console.error(`Unable to load ${modelUrl}`, error));
 }
 
-export function createRandomTree(area: Area): boolean {
-  const scale = THREE.MathUtils.randFloat(0.7, 1.5);
-  const spot = findFreeSpot(area, treeSpacing * scale);
+export function createRandomTree(area: Area, exclude?: Area): boolean {
+  const pine = Math.random() < 0.5;
+  const scale = pine ? THREE.MathUtils.randFloat(0.7, 1.2) : THREE.MathUtils.randFloat(0.7, 1.5);
+  const spot = findFreeSpot(area, treeSpacing * scale, exclude); // check room at the size it will actually be
   if (!spot) return false;
-
-  switch (THREE.MathUtils.randInt(0, 1)) {
-    case 0:
-      createTree(spot.x, spot.z, THREE.MathUtils.randFloat(0.7, 1.2), treeModelUrl);
-      break;
-    default:
-      createTree(spot.x, spot.z, THREE.MathUtils.randFloat(0.7, 1.5), broccoliTreeModelUrl);
-  }
+  createTree(spot.x, spot.z, scale, pine ? treeModelUrl : broccoliTreeModelUrl);
   return true;
 }
 
@@ -187,90 +185,69 @@ export async function createPhotograph(photo: string): Promise<THREE.Group> {
   return photograph;
 }
 
-function placeFoliageOnTerrain(object: THREE.Object3D, x: number, z: number): void {
-  object.position.set(x, 0, z);
-  object.rotateY(Math.random() * 2 * Math.PI);
-  object.updateMatrixWorld(true);
+type FoliageKind = { url: string; weight: number; scale: number; castShadow: boolean };
 
-  const bounds = new THREE.Box3().setFromObject(object);
-  object.position.y = terrainHeight(x, z) - bounds.min.y;
+// weight = how common it is
+const foliageKinds: FoliageKind[] = [
+  { url: flower_blueModelUrl, weight: 1, scale: 1, castShadow: true },
+  { url: flower_redModelUrl, weight: 1, scale: 1, castShadow: true },
+  { url: flower_yellowModelUrl, weight: 1, scale: 1, castShadow: true },
+  { url: flower_cyanModelUrl, weight: 1, scale: 1, castShadow: true },
+  { url: rock1ModelUrl, weight: 1, scale: 0.2, castShadow: true },
+  { url: rock2ModelUrl, weight: 1, scale: 0.2, castShadow: true },
+  { url: brown_mushroomModelUrl, weight: 1, scale: 0.1, castShadow: true },
+  { url: grassTuftModelUrl, weight: 63, scale: 3, castShadow: false }, // too small for a visible shadow
+];
+
+const totalFoliageWeight = foliageKinds.reduce((sum, kind) => sum + kind.weight, 0);
+
+function randomFoliageKind(): number {
+  let roll = Math.random() * totalFoliageWeight;
+  for (let i = 0; i < foliageKinds.length; i++) {
+    roll -= foliageKinds[i].weight;
+    if (roll < 0) return i;
+  }
+  return foliageKinds.length - 1;
 }
 
-export function createFolliage(area: Area): void 
-{
-  let ranVal : number = Math.floor(Math.random() * 70);
-  
-  const { x, z } = findFreeSpot(area, 0.5) ?? { x: Math.random() * 40, z: Math.random() * 40};
-
-  switch(ranVal) {
-    case 0:
-      loader.load(flower_blueModelUrl, (gltf) => {
-        const flower = gltf.scene;
-        placeFoliageOnTerrain(flower, x, z);
-        enableModelShadows(flower);
-        scene.add(flower);
-      });
-      break;
-    case 1:
-      loader.load(flower_redModelUrl, (gltf) => {
-        const flower = gltf.scene;
-        placeFoliageOnTerrain(flower, x, z);
-        enableModelShadows(flower);
-        scene.add(flower);
-      });
-      break;
-    case 2:
-      loader.load(flower_yellowModelUrl, (gltf) => {
-        const flower = gltf.scene;
-        placeFoliageOnTerrain(flower, x, z);
-        enableModelShadows(flower);
-        scene.add(flower);
-      });
-      break;
-    case 3:
-      loader.load(flower_cyanModelUrl, (gltf) => {
-        const flower = gltf.scene;
-        placeFoliageOnTerrain(flower, x, z);
-        enableModelShadows(flower);
-        scene.add(flower);
-      });
-      break;
-    case 4:
-      loader.load(rock1ModelUrl, (gltf) => {
-        const rock = gltf.scene;
-        rock.scale.setScalar(0.2);
-        placeFoliageOnTerrain(rock, x, z);
-        enableModelShadows(rock);
-        scene.add(rock);
-      });
-      break;
-    case 5:
-      loader.load(rock2ModelUrl, (gltf) => {
-        const rock = gltf.scene;
-        rock.scale.setScalar(0.2);
-        placeFoliageOnTerrain(rock, x, z);
-        enableModelShadows(rock);
-        scene.add(rock);
-      });
-      break;
-    case 6:
-      loader.load(brown_mushroomModelUrl, (gltf) => {
-        const shroom = gltf.scene;
-        shroom.scale.set(0.1, 0.1, 0.1)
-        placeFoliageOnTerrain(shroom, x, z);
-        enableModelShadows(shroom);
-        scene.add(shroom);
-      });
-      break;
-    default:
-      loader.load(grassTuftModelUrl, (gltf) => {
-        const grass = gltf.scene;
-        grass.scale.setScalar(3);
-        placeFoliageOnTerrain(grass, x, z);
-        enableModelShadows(grass);
-        scene.add(grass);
-      });
-      break;
+// spots are picked immediately (so later spawns see the same footprints), models are added once loaded
+export async function scatterFoliage(area: Area, count: number, exclude?: Area): Promise<void> {
+  const spots: { x: number; z: number }[][] = foliageKinds.map(() => []);
+  for (let i = 0; i < count; i++) {
+    const spot = findFreeSpot(area, 0.5, exclude);
+    if (spot) spots[randomFoliageKind()].push(spot);
   }
 
+  await Promise.all(foliageKinds.map(async (kind, i) => {
+    if (spots[i].length > 0) addFoliageInstances(await loadModel(kind.url), kind, spots[i]);
+  }));
+}
+
+const placement = new THREE.Object3D();
+const partMatrix = new THREE.Matrix4();
+
+// one InstancedMesh per mesh in the model, so thousands of plants cost a handful of draw calls
+function addFoliageInstances(model: THREE.Object3D, kind: FoliageKind, spots: { x: number; z: number }[]): void {
+  model.updateMatrixWorld(true);
+  const lift = -new THREE.Box3().setFromObject(model).min.y * kind.scale; // rest the base on the ground
+
+  // one transform per plant, shared by all of its parts
+  const plants = spots.map(({ x, z }) => {
+    placement.position.set(x, terrainHeight(x, z) + lift, z);
+    placement.rotation.y = Math.random() * Math.PI * 2;
+    placement.scale.setScalar(kind.scale);
+    placement.updateMatrix();
+    return placement.matrix.clone();
+  });
+
+  model.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return;
+    const mesh = new THREE.InstancedMesh(child.geometry, child.material, plants.length);
+    plants.forEach((plant, i) => mesh.setMatrixAt(i, partMatrix.multiplyMatrices(plant, child.matrixWorld)));
+    mesh.computeBoundingSphere();
+    mesh.castShadow = kind.castShadow;
+    mesh.receiveShadow = true;
+    mesh.raycast = () => {}; // photos see through foliage, and testing thousands of copies per ray is slow
+    scene.add(mesh);
+  });
 }

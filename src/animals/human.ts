@@ -5,6 +5,7 @@ import { resolveCollisions } from '../collision';
 import { terrainHeight } from '../terrain';
 import { isWater } from '../water';
 import { cloneSkinned, enableModelShadows, loadGLTF } from '../models';
+import { playArea, randomPoint } from '../placement';
 import personModelURL from '../../3d_models_glb_files/person.glb?url';
 
 type HumanState = 'idle' | 'wander';
@@ -101,8 +102,7 @@ class Human extends Animal {
 
 function randomLandPosition(): THREE.Vector2 {
   for (let attempt = 0; attempt < 30; attempt++) {
-    const x = THREE.MathUtils.randFloat(0, 40);
-    const z = THREE.MathUtils.randFloat(0, 40);
+    const { x, z } = randomPoint(playArea);
     if (isLand(x, z)) return new THREE.Vector2(x, z);
   }
 

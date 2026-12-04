@@ -35,8 +35,6 @@ scene.add(hemisphereLight);
 
 export const sunlight = new THREE.DirectionalLight(0xffffff, 1.5);
 sunlight.layers.enable(photographLayer);
-sunlight.position.set(-25, 40, 20);
-sunlight.target.position.set(20, 0, 20);
 sunlight.castShadow = true;
 sunlight.shadow.normalBias = 0.03;
 sunlight.shadow.bias = -0.001;
@@ -48,6 +46,28 @@ sunlight.shadow.camera.bottom = -35;
 sunlight.shadow.camera.near = 0.1;
 sunlight.shadow.camera.far = 100;
 scene.add(sunlight, sunlight.target);
+
+// sun direction stays fixed, the 70 m shadow area moves with the player
+const sunOffset = new THREE.Vector3(-45, 40, 0); // same angle as before
+const sunDir = sunOffset.clone().normalize();
+const sunRight = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), sunDir).normalize();
+const sunUp = new THREE.Vector3().crossVectors(sunDir, sunRight);
+const shadowTexel = (sunlight.shadow.camera.right - sunlight.shadow.camera.left) / sunlight.shadow.mapSize.x;
+const sunFocus = new THREE.Vector3();
+
+export function updateSun(): void {
+  sunFocus.set(camera.position.x, 0, camera.position.z);
+  // snap to whole shadow-map pixels so shadow edges don't shimmer while walking
+  const right = Math.round(sunFocus.dot(sunRight) / shadowTexel) * shadowTexel;
+  const up = Math.round(sunFocus.dot(sunUp) / shadowTexel) * shadowTexel;
+  sunlight.target.position.set(0, 0, 0)
+    .addScaledVector(sunRight, right)
+    .addScaledVector(sunUp, up)
+    .addScaledVector(sunDir, sunFocus.dot(sunDir));
+  sunlight.position.copy(sunlight.target.position).add(sunOffset);
+}
+
+updateSun();
 
 export const timer = new THREE.Timer();
 timer.connect(document); // avoids large delta when switching back to tab

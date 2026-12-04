@@ -2,8 +2,7 @@ import * as THREE from 'three';
 import { colliders } from '../collision';
 import { neighbours, type Animal } from './animal';
 import { terrainHeight } from '../terrain';
-
-export const parkBounds = { minX: -5, maxX: 45, minZ: -5, maxZ: 45 };
+import { playArea } from '../placement';
 
 const desired = new THREE.Vector3();
 const point = new THREE.Vector3();
@@ -33,7 +32,7 @@ export function wander(animal: Animal, dt: number, out: THREE.Vector3, jitter = 
 // turn towards the middle of the park when close to edge
 export function stayInBounds(animal: Animal, out: THREE.Vector3, margin = 5): THREE.Vector3 {
   const { x, y, z } = animal.position;
-  const { minX, maxX, minZ, maxZ } = parkBounds;
+  const { minX, maxX, minZ, maxZ } = playArea;
 
   if (x > minX + margin && x < maxX - margin && z > minZ + margin && z < maxZ - margin) {
     return out.set(0, 0, 0);
