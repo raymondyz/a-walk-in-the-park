@@ -3,7 +3,8 @@ import type { ObjectTag } from "./detection";
 export type Task = {
     description: string,
     objectNeeded: ObjectTag[],
-    completed: boolean
+    completed: boolean,
+    phase: 1 | 2 | 3
 }
 
 export const tasksList: Task[] = [];
@@ -16,38 +17,53 @@ export function populateTasks() {
     addTask({
         description: 'Photograph a tree',
         objectNeeded: ['tree'],
-        completed: false
+        completed: false,
+        phase: 1,
     });
     addTask({
         description: 'Photograph a duck',
         objectNeeded: ['duck'], 
-        completed: false
+        completed: false,
+        phase: 1,
     });
     addTask({
         description: 'Photograph a rabbit',
         objectNeeded: ['rabbit'], 
-        completed: false
+        completed: false,
+        phase: 1,
     });
     addTask({
         description: 'Photograph a pond',
         objectNeeded: ['pond'],
-        completed: false
+        completed: false,
+        phase: 1,
     });
     addTask({
         description: 'Photograph a bench',
         objectNeeded: ['bench'], 
-        completed: false
+        completed: false,
+        phase: 1,
     });
     addTask({
         description: 'Photograph a duck and a rabbit',
         objectNeeded: ['duck', 'rabbit'],
-        completed: false
+        completed: false,
+        phase: 2,
     });
     addTask({
         description: 'Photograph the hot air balloon with 3+ birds',
         objectNeeded: ['balloon', 'bird', 'bird', 'bird'],
-        completed: false
+        completed: false,
+        phase: 3,
     });
+}
+
+export function getActivePhase(tasks: Task[] = tasksList): Task["phase"] | null {
+    const phases: Task["phase"][] = [1, 2, 3];
+
+    return phases.find((phase) =>
+        tasks.some((task) => task.phase === phase && !task.completed)
+    ) ?? null;
 }
 
 export function completeTask(task: Task) {

@@ -2,7 +2,7 @@ import { camera, renderer } from './core';
 import { renderPostProcessing } from './PostProcessing';
 import { checkObjectsInView, objectsTakenPictureOf, type ObjectTag } from './detection';
 import { createPhotograph } from './objects';
-import { completeTask, tasksList, type Task } from './tasks';
+import { completeTask, getActivePhase, tasksList, type Task } from './tasks';
 import { setShouldMove } from './photograph';
 
 const startTime = new Date().getTime();
@@ -59,8 +59,10 @@ export function handleCameraAction(onTaskCompleted: (description: string) => voi
     detectedCounts.set(tag, (detectedCounts.get(tag) ?? 0) + 1);
   }
 
+  const activePhase = getActivePhase();
+
   const satisfiedTasks = tasksList.filter((task) => {
-    if (task.completed) return false;
+    if (task.completed || task.phase !== activePhase) return false;
 
     const remainingCounts = new Map(detectedCounts);
     for (const requiredTag of task.objectNeeded) {

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { type Task } from "../tasks";
+import { act, useEffect, useState } from "react";
+import { getActivePhase, type Task } from "../tasks";
 
 type UIPanelProps = {
     isOpen: boolean;
@@ -20,6 +20,7 @@ type TasksPanelProps = {
 type TaskCardProps = {
     task: Task;
     index: number;
+    isLocked: boolean;
 }
 
 function PhotosPanel({ photosList, selectedPhotoIndex, onPhotoClick }: PhotosPanelProps) {
@@ -58,22 +59,45 @@ function PhotosPanel({ photosList, selectedPhotoIndex, onPhotoClick }: PhotosPan
 }
 
 function TasksPanel({ tasksList }: TasksPanelProps) {
+    const phases: Task["phase"][] = [1, 2, 3];
+    const activePhase = getActivePhase(tasksList);
+    
     return (
         <div className="flex-1 bg-taupe-400/70 p-4 rounded-lg">
-            <h1 className="text-2xl mb-2">Tasks:</h1>
+            <h1 className="text-2xl font-semibold underline mb-2">Tasks:</h1>
             <div className="flex flex-col gap-4">
-                {tasksList.map((task, index) => (
-                    <TaskCard task={task} index={index} key={index} />
-                ))}
+                {phases.map((phase) => {
+                    const phaseTasks = tasksList.filter((task) => task.phase === phase);
+
+                    return (
+                        <section key={phase} className="flex flex-col gap-4">
+                            <h2 className={activePhase === phase ? "text-xl" : "text-xl text-taupe-500"}>Phase {phase}</h2>
+                            {phaseTasks.map((task, index) => (
+                                <TaskCard
+                                    key={`${phase}-${index}`}
+                                    task={task}
+                                    isLocked={activePhase !== null && phase > activePhase}
+                                    index={index}
+                                />
+                            ))}
+                        </section>
+                    );
+                })}
             </div>
         </div>
     );
 }
 
-function TaskCard({ task, index }: TaskCardProps) {
+function TaskCard({ task, index, isLocked }: TaskCardProps) {
+    const description = task.completed
+        ? task.description
+        : isLocked
+            ? `${task.description} (locked)`
+            : task.description;
+
     return (
-        <div className={task.completed ? "bg-green-400/30 p-4 rounded-md" : "bg-gray-300/30 p-4 rounded-md"} key={index}>
-            <p className={task.completed ? "line-through text-gray-600" : ""}>{task.description}</p>
+        <div className={task.completed ? "bg-green-400/30 p-4 rounded-md" : (isLocked ? "bg-taupe-400 p-4 rounded-md" : "bg-gray-300/30 p-4 rounded-md")} key={index}>
+            <p className={task.completed ? "line-through text-gray-600" : (isLocked ? "text-taupe-500" : "")}>{description}</p>
         </div>
     );
 }
