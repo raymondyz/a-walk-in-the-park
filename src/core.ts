@@ -49,6 +49,10 @@ scene.add(sunlight, sunlight.target);
 export const timer = new THREE.Timer();
 timer.connect(document); // avoids large delta when switching back to tab
 
+// audio
+export const audioListener = new THREE.AudioListener();
+camera.add(audioListener);
+
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();

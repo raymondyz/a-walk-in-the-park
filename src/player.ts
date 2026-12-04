@@ -4,6 +4,7 @@ import { renderer, camera, defaultFOV, zoomedFOV, cameraHeight } from './core';
 import { terrainHeight } from './terrain';
 import { pondColliders, resolveCollisions } from './collision';
 import { handleCameraAction } from './photos';
+import { music } from './music';
 
 const movementVelocity = new THREE.Vector3();
 const moveSpeed = 0.03;
@@ -21,6 +22,7 @@ export function updatePlayer(): void {
 const controls = new PointerLockControls(camera, renderer.domElement);
 renderer.domElement.addEventListener('click', () => {
   if (!controls.isLocked) controls.lock();
+  if (music.buffer && !music.isPlaying) music.play();
 });
 
 export function lockControls(): void {
