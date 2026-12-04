@@ -37,7 +37,8 @@ export const shaderPasses: ShaderPass[] = [
     },
     vertexShader: invertVertexShader,
     fragmentShader: invertFragmentShader
-  })
+  }),
+
 ];
 
 export function resetShaderPasses(): void {
@@ -56,6 +57,7 @@ export function selectShaderPass(passNumber: number): void {
 }
 
 selectShaderPass(1);
+resetShaderPasses();
 
 window.addEventListener('keydown', (event) => {
     if (event.key === '1') {
