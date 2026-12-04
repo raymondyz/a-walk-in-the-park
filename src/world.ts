@@ -19,7 +19,7 @@ export function buildWorld(): void {
   }
 
   createBench(10.8,12);
-  createPond(30, 30);
+  createPond(26.5, 20, 2.5);
   createBalloon(55, 50, 60);
   spawnDucks(6).catch((error) => console.error('Unable to load duck.glb', error));
   spawnHumans(8).catch((error) => console.error('Unable to load person.glb', error));

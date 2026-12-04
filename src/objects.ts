@@ -84,11 +84,12 @@ export function createRabbit(x: number, z: number): void {
   });
 }
 
-export function createPond(x: number, z: number): void
+export function createPond(x: number, z: number, scale: number = 1): void
 {
   loader.load(pondModelUrl, (gltf) => {
     const pond = gltf.scene;
-    pond.position.set(x, terrainHeight(x,z), z);
+    pond.scale.set(scale, 1, scale);
+    pond.position.set(x, terrainHeight(x,z)+4.5, z);
     pond.traverse((child) => {
       if (child instanceof THREE.Mesh) {
         child.material = waterMaterial;

@@ -5,8 +5,13 @@ import { scene } from './core';
 const noise = new ImprovedNoise();
 const frequency = 0.03, amplitude = 5.0;
 
+function pondOffset(x: number, z: number, px: number, pz: number, depth: number, a: number): number {
+  return -depth * Math.exp(-((x-px)**2 + (z-pz)**2)/a)
+}
+
 export function terrainHeight(x: number, z: number): number {
-  return noise.noise(x * frequency, 0, z * frequency) * amplitude;
+  const pondOffsets = pondOffset(x, z, 26.5, 20, 5, 15);
+  return noise.noise(x * frequency, 0, z * frequency) * amplitude + pondOffsets;
 }
 
 export function terrainNormal(x: number, z: number): THREE.Vector3 {
