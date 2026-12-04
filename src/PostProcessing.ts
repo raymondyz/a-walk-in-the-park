@@ -1,7 +1,7 @@
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { camera, renderer, scene } from './core';
+import { camera, photographLayer, renderer, scene } from './core';
 import bwVertexShader from './shaders/bw_Vertex.glsl?raw';
 import bwFragmentShader from './shaders/bw_fragment.glsl?raw';
 import sepiaVertexShader from './shaders/sepia_vertex.glsl?raw';
@@ -11,8 +11,6 @@ import invertFragmentShader from './shaders/invert_fragment.glsl?raw';
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-
-export const photographLayer = 1;
 
 export const shaderPasses: ShaderPass[] = [
   new ShaderPass({

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { camera, loader, scene } from './core';
+import { camera, loader, photographLayer, scene } from './core';
 import { terrainHeight, terrainNormal } from './terrain';
 import { waterMaterial, ponds } from './water';
 import { initBalloon } from './balloon';
@@ -7,7 +7,6 @@ import { colliders, circleCollider, boxCollider } from './collision';
 import { sceneDict } from './detection';
 import { enableModelShadows } from './models';
 import { registerPhotograph, setPhotographTexture } from './photograph';
-import { photographLayer } from './PostProcessing';
 
 // model imports
 import treeModelUrl from '../3d_models_glb_files/pine_tree.glb?url';

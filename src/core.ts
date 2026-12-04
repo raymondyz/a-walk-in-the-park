@@ -14,6 +14,7 @@ threeMount.appendChild(renderer.domElement);
 
 export const scene = new THREE.Scene();
 export const loader = new GLTFLoader();
+export const photographLayer = 1;
 scene.background = new THREE.Color(0x87ceeb);
 
 // camera controls and values
@@ -25,9 +26,12 @@ export const camera = new THREE.PerspectiveCamera(defaultFOV, window.innerWidth 
 camera.position.set(0, cameraHeight, 5);
 scene.add(camera);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.5));
+const hemisphereLight = new THREE.HemisphereLight(0xffffff, 0x444444, 1.5);
+hemisphereLight.layers.enable(photographLayer);
+scene.add(hemisphereLight);
 
 export const sunlight = new THREE.DirectionalLight(0xffffff, 1.5);
+sunlight.layers.enable(photographLayer);
 sunlight.position.set(-25, 40, 20);
 sunlight.target.position.set(20, 0, 20);
 sunlight.castShadow = true;
