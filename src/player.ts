@@ -20,10 +20,15 @@ export function updatePlayer(): void {
 }
 
 const controls = new PointerLockControls(camera, renderer.domElement);
-renderer.domElement.addEventListener('click', (event) => {
- if (event.button !== 0) return;
+// lock the mouse and start the music, must run inside a click
+export function enterGame(): void {
   if (!controls.isLocked) controls.lock();
   if (music.buffer && !music.isPlaying) music.play();
+}
+
+renderer.domElement.addEventListener('click', (event) => {
+  if (event.button !== 0) return;
+  enterGame();
 });
 
 export function lockControls(): void {

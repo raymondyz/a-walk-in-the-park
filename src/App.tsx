@@ -2,12 +2,14 @@ import { useEffect, useState, useRef } from 'react';
 import UIPanel from './components/UIPanel';
 import CameraFlash from './components/CameraFlash';
 import CameraOverlay from './components/CameraOverlay';
+import StartScreen from './components/StartScreen';
 import { photoGallery } from './photos';
 import { populateTasks, tasksList } from './tasks';
-import { handleCameraShoot, unlockControls, lockControls } from './player';
+import { handleCameraShoot, unlockControls, lockControls, enterGame } from './player';
 import { shouldMove } from './photograph';
 
 export default function App() {
+  const [isStart, setIsStart] = useState(true);
   const [UIShown, setUIShown] = useState(false);
   const UIShownRef = useRef(UIShown);
   const [flashCount, setFlashCount] = useState(0);
@@ -35,6 +37,8 @@ export default function App() {
   }, [UIShown])
 
   useEffect(() => {
+    if (isStart) return; // no panel toggle or camera until the game has started
+
     function handlePanelKey(event: KeyboardEvent) {
       if (event.key.toLowerCase() !== 'p') return;
       const opening = !UIShownRef.current;
@@ -56,12 +60,22 @@ export default function App() {
       window.removeEventListener('keydown', handlePanelKey);
       window.removeEventListener('click', handleShootClick);
     };
-  }, []);
+  }, [isStart]);
 
   useEffect(() => {
     populateTasks();
   }, []);
 
+  function handleStart() {
+    setIsStart(false);
+    enterGame(); // the Start click counts as the user action that pointer lock and audio require
+  }
+
+  if (isStart) {
+    return (
+      <StartScreen handleStart={handleStart} />
+    )
+  }
   return (
     <>
       <CameraOverlay UIPanelOpen={UIShown} />
