@@ -7,7 +7,7 @@ import { handleCameraAction } from './photos';
 import { music } from './music';
 
 const movementVelocity = new THREE.Vector3();
-const moveSpeed = 0.03;
+const moveSpeed = 0.07;
 
 export function updatePlayer(): void {
   if (controls.isLocked) {

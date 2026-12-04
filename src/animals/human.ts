@@ -15,7 +15,7 @@ const stateDurations: Record<HumanState, [number, number]> = {
   wander: [4, 10]
 };
 
-const walkSpeed = 2;
+const walkSpeed = 0.8;
 const humanHeight = 1;
 
 const force = new THREE.Vector3();
