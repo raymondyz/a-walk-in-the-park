@@ -10,22 +10,26 @@ import { registerPhotograph, setPhotographTexture } from './photograph';
 
 // model imports
 import treeModelUrl from '../3d_models_glb_files/pine_tree.glb?url';
+import broccoliTreeModelUrl from '../3d_models_glb_files/broccoli_tree.glb?url';
 import benchModelUrl from '../3d_models_glb_files/bench.glb?url';
 import duckModelUrl from '../3d_models_glb_files/duck.glb?url';
 import rabbitModelUrl from '../3d_models_glb_files/rabbit.glb?url';
 import pondModelUrl from '../3d_models_glb_files/sub_plane.glb?url';
 import balloonModelUrl from '../3d_models_glb_files/hot_air_balloon.glb?url';
 import photographModelUrl from '../3d_models_glb_files/photograph.glb?url';
-//folliage models
+// Folliage models
 import flower_blueModelUrl from '../3d_models_glb_files/flower_blue.glb?url';
 import flower_redModelUrl from '../3d_models_glb_files/flower_red.glb?url';
 import flower_yellowModelUrl from '../3d_models_glb_files/flower_yellow.glb?url';
 import flower_cyanModelUrl from '../3d_models_glb_files/flower_cyan.glb?url';
 import grassTuftModelUrl from '../3d_models_glb_files/grass_tuft.glb?url';
+// Rocks models
+import rock1ModelUrl from '../3d_models_glb_files/rock1.glb?url';
+import rock2ModelUrl from '../3d_models_glb_files/rock2.glb?url';
 
 export function createTree(x: number, z: number): void {
 
-  loader.load(treeModelUrl, (gltf) => {
+  loader.load(broccoliTreeModelUrl, (gltf) => {
     const tree = gltf.scene;
     tree.position.set(x, terrainHeight(x,z), z);
     enableModelShadows(tree);

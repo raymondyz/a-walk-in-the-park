@@ -50,7 +50,7 @@ ground.raycast = (raycaster, intersects) => {
   while (hi <= far) {
     ray.at(hi, rayPoint);
     if (rayPoint.y < terrainHeight(rayPoint.x, rayPoint.z)) {
-      
+
       // crossed the surface somewhere between lo and hi
       for (let i = 0; i < 12; i++) {
         const mid = (lo + hi) / 2;
