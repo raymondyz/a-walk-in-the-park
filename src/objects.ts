@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { camera, loader, photographLayer, scene } from './core';
-import { terrainHeight, terrainNormal } from './terrain';
+import { groundSize, terrainHeight, terrainNormal } from './terrain';
 import { waterMaterial, ponds } from './water';
 import { initBalloon } from './balloon';
 import { colliders, circleCollider, boxCollider, pondColliders } from './collision';
@@ -26,6 +26,19 @@ import grassTuftModelUrl from '../3d_models_glb_files/grass_tuft.glb?url';
 // Rocks models
 import rock1ModelUrl from '../3d_models_glb_files/rock1.glb?url';
 import rock2ModelUrl from '../3d_models_glb_files/rock2.glb?url';
+
+export function createBoundaries() {
+  const edge = groundSize / 2;
+  const wallThickness = 1;
+  const wallSpan = edge + wallThickness / 2;
+
+  colliders.push(
+    boxCollider(-edge, 0, wallThickness / 2, wallSpan),
+    boxCollider( edge, 0, wallThickness / 2, wallSpan),
+    boxCollider(0, -edge, wallSpan, wallThickness / 2),
+    boxCollider(0,  edge, wallSpan, wallThickness / 2),
+  );
+}
 
 export function createTree(x: number, z: number): void {
 

@@ -1,4 +1,4 @@
-import { createTree, createBench, createPond, createBalloon, createFolliage } from './objects';
+import { createBoundaries, createTree, createBench, createPond, createBalloon, createFolliage } from './objects';
 import { spawnDucks } from './animals/duck';
 import { spawnRabbits } from './animals/rabbit';
 import { spawnFlock } from './animals/bird';
@@ -18,6 +18,7 @@ export function buildWorld(): void {
     }
   }
 
+  createBoundaries();
   createBench(10.8,12);
   createPond(26.5, 20, 2.5);
   createBalloon(55, 50, 60);
