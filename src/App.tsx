@@ -44,7 +44,8 @@ export default function App() {
     }
 
 
-    function handleShootClick() {
+    function handleShootClick(event: MouseEvent) {
+      if (event.button !== 0) return;
       if (UIShownRef.current) return;
       if (handleCameraShoot(notifyTaskCompleted) && !shouldMove) setFlashCount((prev) => prev + 1);
     }

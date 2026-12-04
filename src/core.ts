@@ -19,8 +19,10 @@ scene.background = new THREE.Color(0x87ceeb);
 
 // camera controls and values
 export const defaultFOV = 70;
-export const zoomedFOV = 30;
+export const maxZoomOutFOV = 100;
+export const zoomedFOV = 5;
 export const cameraHeight = 1.6
+export const zoomFOVDelta = 2.5;
 
 export const camera = new THREE.PerspectiveCamera(defaultFOV, window.innerWidth / window.innerHeight, 0.1, 1000);
 camera.position.set(0, cameraHeight, 5);

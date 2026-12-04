@@ -16,7 +16,7 @@ const stateDurations: Record<HumanState, [number, number]> = {
 };
 
 const walkSpeed = 0.8;
-const humanHeight = 1;
+const humanHeight = 2;
 
 const force = new THREE.Vector3();
 const isLand = (x: number, z: number) => !isWater(x, z);

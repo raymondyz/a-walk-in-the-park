@@ -10,6 +10,7 @@ export const detectionDistances = {
   tree: 15,
   bench: 10,
   duck: 7.5,
+  fish: 7.5,
   rabbit: 7.5,
   pond: 15,
   balloon: 50,

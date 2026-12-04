@@ -4,6 +4,7 @@ import { spawnDucks } from './animals/duck';
 import { spawnRabbits } from './animals/rabbit';
 import { spawnFlock } from './animals/bird';
 import { spawnHumans } from './animals/human';
+import { spawnFish } from './animals/fish';
 
 
 /* ===== Scene Creation Code ===== */
@@ -29,6 +30,7 @@ export function buildWorld(): void {
   spawnRabbits(6).catch((error) => console.error('Unable to load rabbit.glb', error));
   spawnFlock(10, 10, 30).catch((error) => console.error('Unable to load bird.glb', error));
   spawnFlock(6, 30, 10).catch((error) => console.error('Unable to load bird.glb', error));
+  spawnFish(10).catch((error) => console.error('Unable to load fih.glb', error));
 
   for (let i = 0; i < amountOfFolliageToSpawn; i++) {
     createFolliage(treeArea);

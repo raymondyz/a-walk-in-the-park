@@ -138,12 +138,10 @@ export function createPond(x: number, z: number, scale: number = 1): void
     sceneDict.set(pond, 'pond');
     scene.add(pond);
     pondColliders.push(circleCollider(x, z, 2*scale));
-    const bounds = new THREE.Box3().setFromObject(pond);
     ponds.push({
-      minX: bounds.min.x,
-      maxX: bounds.max.x,
-      minZ: bounds.min.z,
-      maxZ: bounds.max.z,
+      x,
+      z,
+      radius: 2 * scale,
       level: pond.position.y
     });
   }, undefined, (error) => {
