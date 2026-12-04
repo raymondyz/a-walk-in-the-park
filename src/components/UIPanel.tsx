@@ -63,7 +63,7 @@ function TasksPanel({ tasksList }: TasksPanelProps) {
             <h1 className="text-2xl mb-2">Tasks:</h1>
             <div className="flex flex-col gap-4">
                 {tasksList.map((task, index) => (
-                    <TaskCard task={task} index={index} />
+                    <TaskCard task={task} index={index} key={index} />
                 ))}
             </div>
         </div>
