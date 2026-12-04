@@ -63,7 +63,7 @@ function TasksPanel({ tasksList }: TasksPanelProps) {
     const activePhase = getActivePhase(tasksList);
     
     return (
-        <div className="flex-1 bg-taupe-400/70 p-4 rounded-lg">
+        <div className="flex-1 bg-taupe-400/70 p-4 rounded-lg overflow-y-auto">
             <h1 className="text-2xl font-semibold underline mb-2">Tasks:</h1>
             <div className="flex flex-col gap-4">
                 {phases.map((phase) => {

@@ -45,17 +45,35 @@ export function populateTasks() {
         phase: 1,
     });
     addTask({
+        description: 'Photograph a duck near a pond',
+        objectNeeded: ['duck', 'pond'],
+        completed: false,
+        phase: 2,
+    });
+    addTask({
         description: 'Photograph a duck and a rabbit',
         objectNeeded: ['duck', 'rabbit'],
         completed: false,
         phase: 2,
     });
     addTask({
+        description: 'Photograph a human near a bench',
+        objectNeeded: ['human', 'bench'],
+        completed: false,
+        phase: 2,
+    })
+    addTask({
         description: 'Photograph the hot air balloon with 3+ birds',
         objectNeeded: ['balloon', 'bird', 'bird', 'bird'],
         completed: false,
         phase: 3,
     });
+    addTask({
+        description: 'Photograph a bird with a rabbit',
+        objectNeeded: ['bird', 'rabbit'],
+        completed: false,
+        phase: 3,
+    })
 }
 
 export function getActivePhase(tasks: Task[] = tasksList): Task["phase"] | null {
