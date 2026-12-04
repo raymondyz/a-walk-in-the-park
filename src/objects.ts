@@ -32,6 +32,8 @@ export function createTree(x: number, z: number): void {
   loader.load(broccoliTreeModelUrl, (gltf) => {
     const tree = gltf.scene;
     tree.position.set(x, terrainHeight(x,z), z);
+    tree.rotateY(Math.random() * 2 * Math.PI);
+    tree.scale.setScalar(0.7 + Math.random() * 0.8);
     enableModelShadows(tree);
     scene.add(tree);
     sceneDict.set(tree, 'tree');

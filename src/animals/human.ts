@@ -4,7 +4,7 @@ import { avoidColliders, stayInBounds, stayWhere, wander } from './steering';
 import { resolveCollisions } from '../collision';
 import { terrainHeight } from '../terrain';
 import { isWater } from '../water';
-import { cloneSkinned, enableModelShadows, loadModel } from '../models';
+import { cloneSkinned, enableModelShadows, loadGLTF } from '../models';
 import personModelURL from '../../3d_models_glb_files/person.glb?url';
 
 type HumanState = 'idle' | 'wander';
@@ -15,8 +15,7 @@ const stateDurations: Record<HumanState, [number, number]> = {
   wander: [4, 10]
 };
 
-const walkSpeed = 0.8;
-const stride = 0.6;
+const walkSpeed = 2;
 const humanHeight = 1;
 
 const force = new THREE.Vector3();
@@ -33,12 +32,16 @@ class Human extends Animal {
   stateTimer = Math.random() * 3;
 
   private readonly lastLandPosition = new THREE.Vector3();
-  private readonly seed = Math.random() * 100;
-  private stepPhase = 0;
+  private readonly mixer: THREE.AnimationMixer;
+  private readonly walkAction: THREE.AnimationAction;
+  private walkWeight = 0;
 
-  constructor(model: THREE.Object3D, x: number, y: number, z: number) {
+  constructor(model: THREE.Object3D, walkClip: THREE.AnimationClip, x: number, y: number, z: number) {
     super(model, x, y, z);
     this.lastLandPosition.set(x, y, z);
+    this.mixer = new THREE.AnimationMixer(model);
+    this.walkAction = this.mixer.clipAction(walkClip);
+    this.walkAction.setEffectiveWeight(0).play();
   }
 
   protected think(dt: number): void {
@@ -79,14 +82,12 @@ class Human extends Animal {
     this.position.y = terrainHeight(x, z);
   }
 
-  protected animate(dt: number, time: number): void {
+  protected animate(dt: number): void {
     const speed = Math.hypot(this.velocity.x, this.velocity.z);
-    this.stepPhase += (speed * dt / stride) * Math.PI;
-    const walkAmount = Math.min(speed / walkSpeed, 1);
-    const bob = Math.abs(Math.sin(this.stepPhase)) * 0.02 * walkAmount;
-    const breathing = this.state === 'idle' ? Math.sin(time * 2 + this.seed) * 0.004 : 0;
-    const k = 1 - Math.exp(-10 * dt);
-    this.body.position.y += (bob + breathing - this.body.position.y) * k;
+    const targetWeight = speed > 0.05 ? 1 : 0;
+    this.walkWeight = THREE.MathUtils.damp(this.walkWeight, targetWeight, 8, dt);
+    this.walkAction.setEffectiveWeight(this.walkWeight);
+    this.mixer.update(dt);
   }
 
   private setState(state: HumanState): void {
@@ -109,10 +110,12 @@ function randomLandPosition(): THREE.Vector2 {
 }
 
 export async function spawnHumans(count: number): Promise<void> {
-  const template = await loadModel(personModelURL);
+  const gltf = await loadGLTF(personModelURL);
+  const walkClip = gltf.animations[0];
+  if (!walkClip) throw new Error('person.glb is missing its walking animation');
 
   for (let i = 0; i < count; i++) {
-    const model = cloneSkinned(template);
+    const model = cloneSkinned(gltf.scene);
 
     model.rotation.y = Math.PI / 2;
     const bounds = new THREE.Box3().setFromObject(model);
@@ -126,7 +129,7 @@ export async function spawnHumans(count: number): Promise<void> {
 
     const position = randomLandPosition();
     spawnAnimal(
-      new Human(model, position.x, terrainHeight(position.x, position.y) + 8, position.y)
+      new Human(model, walkClip, position.x, terrainHeight(position.x, position.y) + 8, position.y)
     );
   }
 }
