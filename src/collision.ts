@@ -13,8 +13,9 @@ export interface Collider {
 }
 
 export const colliders: Collider[] = [];
+export const pondColliders: Collider[] = [];
 const playerRadius = 0.4;
-const showColliders = false; // set to false once the outlines line up with the models
+const showColliders = true; // set to false once the outlines line up with the models
 
 function drawFootprint(points: Point[]): void {
   if (!showColliders) return;
@@ -87,10 +88,10 @@ export function boxCollider(cx: number, cz: number, halfX: number, halfZ: number
   return polygonCollider(corners.map(([lx, lz]): Point => [cx + cos * lx + sin * lz, cz - sin * lx + cos * lz]));
 }
 
-export function resolveCollisions(position: THREE.Vector3, radius = playerRadius): void {
+export function resolveCollisions(position: THREE.Vector3, radius = playerRadius, colliderlist = colliders): void {
   // A few passes, in case pushing out of one collider pushes you into another
   for (let pass = 0; pass < 3; pass++) {
-    for (const collider of colliders) {
+    for (const collider of colliderlist) {
       const hit = collider.query(position.x, position.z);
       if (hit.dist >= radius) continue;
       const push = radius - hit.dist;

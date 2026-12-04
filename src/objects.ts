@@ -3,7 +3,7 @@ import { camera, loader, photographLayer, scene } from './core';
 import { terrainHeight, terrainNormal } from './terrain';
 import { waterMaterial, ponds } from './water';
 import { initBalloon } from './balloon';
-import { colliders, circleCollider, boxCollider } from './collision';
+import { colliders, circleCollider, boxCollider, pondColliders } from './collision';
 import { sceneDict } from './detection';
 import { enableModelShadows } from './models';
 import { registerPhotograph, setPhotographTexture } from './photograph';
@@ -99,6 +99,7 @@ export function createPond(x: number, z: number, scale: number = 1): void
     });
     sceneDict.set(pond, 'pond');
     scene.add(pond);
+    pondColliders.push(circleCollider(x, z, 2*scale));
     const bounds = new THREE.Box3().setFromObject(pond);
     ponds.push({
       minX: bounds.min.x,

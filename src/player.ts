@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { renderer, camera, defaultFOV, zoomedFOV, cameraHeight } from './core';
 import { terrainHeight } from './terrain';
-import { resolveCollisions } from './collision';
+import { pondColliders, resolveCollisions } from './collision';
 import { handleCameraAction } from './photos';
 
 const movementVelocity = new THREE.Vector3();
@@ -14,6 +14,7 @@ export function updatePlayer(): void {
     controls.moveForward(movementVelocity.z);
   }
   resolveCollisions(camera.position);
+  resolveCollisions(camera.position, undefined, pondColliders);
   camera.position.y = terrainHeight(camera.position.x, camera.position.z) + cameraHeight;
 }
 
