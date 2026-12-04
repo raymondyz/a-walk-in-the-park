@@ -107,6 +107,7 @@ export function createPond(x: number, z: number): void
   });
 }
 
+
 export function createBalloon(x: number, y: number, z: number): void {
   loader.load(balloonModelUrl, (gltf) => {
     const balloon = gltf.scene;
@@ -156,7 +157,7 @@ function placeFoliageOnTerrain(object: THREE.Object3D, x: number, z: number): vo
 
 export function createFolliage(x: number, z: number): void 
 {
-  let ranVal : number = Math.floor(Math.random() * 50);
+  let ranVal : number = Math.floor(Math.random() * 70);
   
 
   switch(ranVal) {

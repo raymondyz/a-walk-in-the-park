@@ -14,6 +14,7 @@ export const detectionDistances = {
   pond: 15,
   balloon: 50,
   bird: 50,
+  human: 10
 } as const;
 
 export type ObjectTag = keyof typeof detectionDistances;
