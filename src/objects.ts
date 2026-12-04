@@ -7,6 +7,7 @@ import { colliders, circleCollider, boxCollider, pondColliders } from './collisi
 import { sceneDict } from './detection';
 import { enableModelShadows } from './models';
 import { registerPhotograph, setPhotographTexture } from './photograph';
+import { findFreeSpot, reserveSpace, type Area } from './placement';
 
 // model imports
 import treeModelUrl from '../3d_models_glb_files/pine_tree.glb?url';
@@ -40,23 +41,42 @@ export function createBoundaries() {
   );
 }
 
-export function createTree(x: number, z: number): void {
+const treeSpacing = 2.5;
 
-  loader.load(broccoliTreeModelUrl, (gltf) => {
+export function createTree(x: number, z: number, scale = THREE.MathUtils.randFloat(0.7, 1.5), modelUrl = broccoliTreeModelUrl): void {
+  reserveSpace(x, z, treeSpacing * scale);
+
+  loader.load(modelUrl, (gltf) => {
     const tree = gltf.scene;
     tree.position.set(x, terrainHeight(x,z), z);
     tree.rotateY(Math.random() * 2 * Math.PI);
-    tree.scale.setScalar(0.7 + Math.random() * 0.8);
+    tree.scale.setScalar(scale);
     enableModelShadows(tree);
     scene.add(tree);
     sceneDict.set(tree, 'tree');
-    colliders.push(circleCollider(x, z, 1.0));
+    colliders.push(circleCollider(x, z, scale));
   }, undefined, (error) => {
-    console.error('Unable to load pine_tree.glb', error);
+    console.error('Unable to load broccoli_tree.glb', error);
   });
 }
 
+export function createRandomTree(area: Area): boolean {
+  const scale = THREE.MathUtils.randFloat(0.7, 1.5);
+  const spot = findFreeSpot(area, treeSpacing * scale);
+  if (!spot) return false;
+
+  switch (THREE.MathUtils.randInt(0, 1)) {
+    case 0:
+      createTree(spot.x, spot.z, THREE.MathUtils.randFloat(0.7, 1.2), treeModelUrl);
+      break;
+    default:
+      createTree(spot.x, spot.z, THREE.MathUtils.randFloat(0.7, 1.5), broccoliTreeModelUrl);
+  }
+  return true;
+}
+
 export function createBench(x: number, z: number): void {
+  reserveSpace(x, z, 3);
 
   loader.load(benchModelUrl, (gltf) => {
     const bench = gltf.scene;
@@ -101,6 +121,8 @@ export function createRabbit(x: number, z: number): void {
 
 export function createPond(x: number, z: number, scale: number = 1): void
 {
+  reserveSpace(x, z, 2 * scale);
+
   loader.load(pondModelUrl, (gltf) => {
     const pond = gltf.scene;
     pond.scale.set(scale, 1, scale);
@@ -176,10 +198,11 @@ function placeFoliageOnTerrain(object: THREE.Object3D, x: number, z: number): vo
   object.position.y = terrainHeight(x, z) - bounds.min.y;
 }
 
-export function createFolliage(x: number, z: number): void 
+export function createFolliage(area: Area): void 
 {
   let ranVal : number = Math.floor(Math.random() * 70);
   
+  const { x, z } = findFreeSpot(area, 0.5) ?? { x: Math.random() * 40, z: Math.random() * 40};
 
   switch(ranVal) {
     case 0:
@@ -212,6 +235,24 @@ export function createFolliage(x: number, z: number): void
         placeFoliageOnTerrain(flower, x, z);
         enableModelShadows(flower);
         scene.add(flower);
+      });
+      break;
+    case 4:
+      loader.load(rock1ModelUrl, (gltf) => {
+        const rock = gltf.scene;
+        rock.scale.setScalar(0.2);
+        placeFoliageOnTerrain(rock, x, z);
+        enableModelShadows(rock);
+        scene.add(rock);
+      });
+      break;
+    case 5:
+      loader.load(rock2ModelUrl, (gltf) => {
+        const rock = gltf.scene;
+        rock.scale.setScalar(0.2);
+        placeFoliageOnTerrain(rock, x, z);
+        enableModelShadows(rock);
+        scene.add(rock);
       });
       break;
     default:

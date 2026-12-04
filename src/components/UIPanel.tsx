@@ -1,4 +1,4 @@
-import { act, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { getActivePhase, type Task } from "../tasks";
 
 type UIPanelProps = {
