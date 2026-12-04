@@ -15,7 +15,7 @@ export interface Collider {
 export const colliders: Collider[] = [];
 export const pondColliders: Collider[] = [];
 const playerRadius = 0.4;
-const showColliders = true; // set to false once the outlines line up with the models
+const showColliders = false; // set to false once the outlines line up with the models
 
 function drawFootprint(points: Point[]): void {
   if (!showColliders) return;
