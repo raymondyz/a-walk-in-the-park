@@ -76,6 +76,11 @@ export function populateTasks() {
     })
 }
 
+export function resetTasks() {
+    tasksList.length = 0;
+    populateTasks();
+}
+
 export function getActivePhase(tasks: Task[] = tasksList): Task["phase"] | null {
     const phases: Task["phase"][] = [1, 2, 3];
 

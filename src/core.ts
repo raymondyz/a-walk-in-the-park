@@ -25,8 +25,14 @@ export const cameraHeight = 1.6
 export const zoomFOVDelta = 2.5;
 
 export const camera = new THREE.PerspectiveCamera(defaultFOV, window.innerWidth / window.innerHeight, 0.1, 1000);
-camera.position.set(0, cameraHeight, 5);
-camera.lookAt(26.5, cameraHeight, 20); // face the pond, across the middle of the park
+// put the camera at the spawn point, also used by Play again
+export function resetCamera(): void {
+  camera.position.set(0, cameraHeight, 5);
+  camera.lookAt(26.5, cameraHeight, 20); // face the pond, across the middle of the park
+  camera.fov = defaultFOV;
+  camera.updateProjectionMatrix();
+}
+resetCamera();
 scene.add(camera);
 
 const hemisphereLight = new THREE.HemisphereLight(0xffffff, 0x444444, 1.5);

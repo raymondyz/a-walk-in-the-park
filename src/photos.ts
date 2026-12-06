@@ -5,9 +5,14 @@ import { createPhotograph } from './objects';
 import { completeTask, getActivePhase, tasksList, type Task } from './tasks';
 import { setShouldMove } from './photograph';
 
-const startTime = new Date().getTime();
+let startTime = new Date().getTime();
 
 export const photoGallery: any[] = [];
+
+export function resetPhotos(): void {
+  photoGallery.length = 0;
+  startTime = new Date().getTime();
+}
 
 let canTakePhoto = true;
 

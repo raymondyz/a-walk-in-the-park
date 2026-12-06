@@ -3,13 +3,16 @@ import UIPanel from './components/UIPanel';
 import CameraFlash from './components/CameraFlash';
 import CameraOverlay from './components/CameraOverlay';
 import StartScreen from './components/StartScreen';
-import { photoGallery } from './photos';
-import { populateTasks, tasksList } from './tasks';
+import EndScreen from './components/EndScreen';
+import { photoGallery, resetPhotos } from './photos';
+import { populateTasks, tasksList, getActivePhase, resetTasks } from './tasks';
 import { handleCameraShoot, unlockControls, lockControls, enterGame } from './player';
 import { shouldMove } from './photograph';
+import { resetCamera } from './core';
 
 export default function App() {
   const [isStart, setIsStart] = useState(true);
+  const [isEnd, setIsEnd] = useState(false);
   const [UIShown, setUIShown] = useState(false);
   const UIShownRef = useRef(UIShown);
   const [flashCount, setFlashCount] = useState(0);
@@ -29,6 +32,15 @@ export default function App() {
       setToastVisible(false);
       toastTimer.current = null;
     }, 3000);
+
+    // Last task done: let the toast and photo animation play, then show the end screen
+    if (getActivePhase() === null) {
+      window.setTimeout(() => {
+        setUIShown(false);
+        setIsEnd(true);
+        unlockControls();
+      }, 3000);
+    }
   }
 
   // Keep UIShownRef in sync with UIShown
@@ -37,7 +49,7 @@ export default function App() {
   }, [UIShown])
 
   useEffect(() => {
-    if (isStart) return; // no panel toggle or camera until the game has started
+    if (isStart || isEnd) return; // no panel toggle or camera before start or after the end
 
     function handlePanelKey(event: KeyboardEvent) {
       if (event.key.toLowerCase() !== 'p') return;
@@ -60,7 +72,7 @@ export default function App() {
       window.removeEventListener('keydown', handlePanelKey);
       window.removeEventListener('click', handleShootClick);
     };
-  }, [isStart]);
+  }, [isStart, isEnd]);
 
   useEffect(() => {
     populateTasks();
@@ -71,10 +83,22 @@ export default function App() {
     enterGame(); // the Start click counts as the user action that pointer lock and audio require
   }
 
+  function handlePlayAgain() {
+    resetTasks();
+    resetPhotos();
+    resetCamera();
+    setFlashCount(0); // so CameraFlash doesn't fire when it remounts
+    setIsEnd(false);
+    enterGame(); // the Play again click is the user action pointer lock requires
+  }
+
   if (isStart) {
     return (
       <StartScreen handleStart={handleStart} />
     )
+  }
+  if (isEnd) {
+    return <EndScreen handlePlayAgain={handlePlayAgain} />;
   }
   return (
     <>
